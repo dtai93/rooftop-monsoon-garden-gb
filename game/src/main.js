@@ -18,6 +18,10 @@ import { drawSeasonLedger } from './ui/season-ledger.js';
 import { drawDownpour } from './render/weather-fx.js';
 import { drawOrderCard } from './ui/order-cards.js';
 import { matureCompost, applyCompost } from './garden/compost-bucket.js';
+import { createWeatherForecast, weatherForDay, forecastWindow, weatherLabel } from './garden/weather-forecast.js';
+import { addRainToBarrel } from './garden/rain-barrel.js';
+import { marketForDay, nextMarketDay } from './garden/market-days.js';
+import { CROPS } from './garden/crop-catalog.js';
 const canvas = document.querySelector('#garden');
 const viewport = setupCanvas(canvas);
 const ctx = viewport.context;
@@ -26,6 +30,7 @@ const ink = '#3b2a1f', cream = '#fff4d8', green = '#47784b';
 const params = new URLSearchParams(location.search);
 const parsedSeed = Number.parseInt(params.get('seed') ?? '7', 10);
 const random = createRandom(Number.isInteger(parsedSeed) ? parsedSeed : 7);
+const weatherPlan = createWeatherForecast(random);
 const input = createInput(canvas);
 const beds = createBeds();
 const toolState = createToolState();
@@ -41,7 +46,11 @@ function rounded(x,y,w,h,r,fill,stroke=ink) {
   ctx.lineWidth=3; ctx.strokeStyle=stroke; ctx.stroke();
 }
 function endDay(weather) {
-  if (finishDay(cycle, beds, weather)) matureCompost(toolState.compost);
+  const todayWeather = weatherForDay(weatherPlan, cycle.day);
+  if (finishDay(cycle, beds, weather ?? todayWeather)) {
+    if ((weather ?? todayWeather) === 'downpour') addRainToBarrel(toolState, 22);
+    matureCompost(toolState.compost);
+  }
 }
 function label(text,x,y,size=20,color=ink,weight=700) {
   ctx.fillStyle=color; ctx.font=`${weight} ${size}px "Trebuchet MS", "Segoe UI", Arial, sans-serif`; ctx.fillText(text,x,y);
@@ -91,10 +100,11 @@ function draw() {
   }
   rounded(26,18,267,59,15,cream);label('ROOFTOP MONSOON',43,56,25);
   rounded(307,15,947,72,14,cream);label(`RAINY SEASON · DAY ${cycle.day} / 28`,326,44,21);label(`D${cycle.day} TODAY`,335,73,18,'#c84c35');
+  const upcoming = forecastWindow(weatherPlan, cycle.day, 3);
   const forecast = sceneFlags.storm ? 'D18 DOWNPOUR · BARREL +22 L' :
-    cycle.day === 4 ? 'D5 CLOUD · D6 SUN' : cycle.day === 28 ? 'FULL-MOON MARKET' : 'D18 DOWNPOUR · D19 HEAT';
-  label(forecast,888,76,15,'#395f78');
-  drawCalendar(ctx,cycle.day);
+    upcoming.map(item => `D${item.day} ${weatherLabel(item.weather)}`).join(' · ');
+  label(forecast,835,76,15,'#395f78');
+  drawCalendar(ctx,cycle.day,weatherPlan);
   drawInventory(ctx,toolState);
   if (sceneFlags.plan) {
     drawSeedCatalog(ctx,cycle.day);
@@ -111,6 +121,16 @@ function draw() {
     rounded(27,515,226,137,12,'#e1aa65');label('FULL-MOON MARKET',39,548,17);
     label('SELL CRATES · +186,000 ₫',39,581,15,ink);label('LUFFA x3 · GOLD x4',39,613,15,ink);
     drawSeasonLedger(ctx,beds);
+  }
+  const marketDay = nextMarketDay(cycle.day);
+  const market = marketDay ? marketForDay(marketDay) : null;
+  if (market && !sceneFlags.market) {
+    const offers = market.wanted.map(id => {
+      const multiplier = market.multipliers ? market.multipliers[id] : market.multiplier;
+      return `${CROPS[id].name.toUpperCase()} x${multiplier}`;
+    }).join(' · ');
+    rounded(308,210,584,28,8,cream);
+    label(`${marketDay === cycle.day ? 'TODAY' : `D${marketDay}`} MARKET WANTS · ${offers}`,319,229,13,green);
   }
   if (sceneFlags.cover || !shotName) {
     const selected = beds[selectedBed];
@@ -138,7 +158,7 @@ function step() {
       toolState.tool = 'trowel';
     }
     if (key === 'b') refillCan(toolState);
-    if (key === 'n') endDay('sun');
+    if (key === 'n') endDay();
     if (key === 'f') fastForward = !fastForward;
     if (key === 'v') soilOverlay = !soilOverlay;
   }
@@ -168,7 +188,7 @@ function step() {
       toolState.dragCooldown = .24;
     }
   }
-  if (advanceClock(cycle, STEP)) endDay('sun');
+  if (advanceClock(cycle, STEP)) endDay();
 }
 function frame(now) {
   requestAnimationFrame(frame);
@@ -187,7 +207,7 @@ window.addEventListener('resize', viewport.resize);
 viewport.resize();
 if (shotName) {
   sceneFlags = stageShot(shotName, { cycle, beds, input, step, gardener, toolState });
-  if (sceneFlags.storm) toolState.barrel += 22;
+  if (sceneFlags.storm) addRainToBarrel(toolState, 22);
   draw();
   window.__shotReady = true;
 } else {

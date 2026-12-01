@@ -1,6 +1,6 @@
 // Show all 28 season days, highlight today, and mark weekly market stops and full moon.
-export function drawCalendar(ctx, day) {
-  const x = 308, y = 96, gap = 4, cellW = 76, cellH = 25;
+export function drawCalendar(ctx, day, weatherDays = []) {
+  const x = 308, y = 96, gap = 4, cellW = 76, cellH = 18;
   ctx.fillStyle = '#fff4d8'; ctx.strokeStyle = '#3b2a1f'; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.roundRect(x, y, 584, 112, 13); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#3b2a1f'; ctx.font = '700 15px "Trebuchet MS", "Segoe UI", Arial, sans-serif';
@@ -11,6 +11,10 @@ export function drawCalendar(ctx, day) {
     const market = index === 7 || index === 14 || index === 21;
     ctx.fillStyle = index === day ? '#ef8c63' : index === 28 ? '#efcb67' : market ? '#e6d294' : '#e5eee0';
     ctx.beginPath(); ctx.roundRect(tx, ty, cellW, cellH, 5); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#3b2a1f'; ctx.fillText(index === 28 ? '28 MOON' : `${index}${market ? ' MKT' : ''}`, tx + 5, ty + 18);
+    ctx.fillStyle = '#3b2a1f';     const weather = weatherDays[index - 1] ?? 'cloud';
+    const mark = ({ sun: 'S', cloud: 'C', downpour: 'R', heat: 'H' })[weather];
+    ctx.fillText(index === 28 ? '28 MOON' : `${index}${market ? ' MKT' : ''}`, tx + 5, ty + 15);
+    ctx.fillStyle = weather === 'downpour' ? '#368aa1' : weather === 'heat' ? '#cf593c' : '#718651';
+    ctx.fillText(mark, tx + 62, ty + 15);
   }
 }
