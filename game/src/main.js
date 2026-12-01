@@ -5,6 +5,7 @@ import { createRandom } from './core/random.js';
 import { setupCanvas } from './render/canvas-setup.js';
 import { createBeds, selectBedAt } from './garden/beds.js';
 import { drawCrop } from './render/crop-sprites.js';
+import { advanceClock, createDayCycle, finishDay } from './garden/day-cycle.js';
 const canvas = document.querySelector('#garden');
 const viewport = setupCanvas(canvas);
 const ctx = viewport.context;
@@ -15,7 +16,8 @@ const parsedSeed = Number.parseInt(params.get('seed') ?? '7', 10);
 const random = createRandom(Number.isInteger(parsedSeed) ? parsedSeed : 7);
 const input = createInput(canvas);
 const beds = createBeds();
-let day = 17, elapsed = 0, breeze = random(), lastFrame = 0, accumulator = 0;
+const cycle = createDayCycle(17);
+let elapsed = 0, breeze = random(), lastFrame = 0, accumulator = 0;
 let paused = false, previousKeys = new Set();
 function rounded(x,y,w,h,r,fill,stroke=ink) {
   ctx.beginPath(); ctx.roundRect(x,y,w,h,r); ctx.fillStyle=fill; ctx.fill();
@@ -59,8 +61,8 @@ function draw() {
   rounded(945,588,60,37,8,'#5c9b57');ctx.strokeStyle=ink;ctx.lineWidth=5;ctx.beginPath();ctx.arc(1002,606,14,-1.2,1.2);ctx.stroke();
   ctx.strokeStyle='#6ebbd1';ctx.lineWidth=3;for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(929+i*8,612+i*3);ctx.lineTo(899+i*8,670+i*3);ctx.stroke();}
   rounded(26,18,267,59,15,cream);label('ROOFTOP MONSOON',43,56,25);
-  rounded(307,15,947,72,14,cream);label(`RAINY SEASON · DAY ${day} / 28`,326,44,21);label(`D${day} TODAY`,335,73,18,'#c84c35');
-  for(let i=0;i<10;i++){rounded(516+i*69,28,58,43,9,i===9?'#efcb67':i===2?'#ef8c63':'#e6efdc');label(i===9?'D28':'D'+(17+i),523+i*69,56,15);}
+  rounded(307,15,947,72,14,cream);label(`RAINY SEASON · DAY ${cycle.day} / 28`,326,44,21);label(`D${cycle.day} TODAY`,335,73,18,'#c84c35');
+  for(let i=0;i<10;i++){const marker=cycle.day+i;rounded(516+i*69,28,58,43,9,marker===28?'#efcb67':marker===cycle.day?'#ef8c63':'#e6efdc');label(marker<=28?'D'+marker:'·',523+i*69,56,15);}
   label('D18 DOWNPOUR · D19 HEAT',888,76,15,'#395f78');
   rounded(1000,99,247,90,13,cream);label('CO BA · 6 BASIL BY D20',1014,127,16);label('ORDER  4 / 6',1014,158,19,green);
   rounded(495,678,730,104,14,cream);label('SEEDS',514,705,17);label('🌿 SPINACH  4   BASIL  3   CHILI  2   TOMATO  2   LUFFA  2   GOLD  2',514,733,15);
@@ -76,9 +78,10 @@ function step() {
     if (target) selectedBed = target.id;
   }
   const pressed = key => input.pressed(key) && !previousKeys.has(key);
-  if (pressed('n')) day = Math.min(28, day + 1);
+  if (pressed('n')) finishDay(cycle, beds, 'sun');
   if (pressed('p')) paused = !paused;
   if (pressed('f')) elapsed += 1;
+  if (advanceClock(cycle, STEP)) finishDay(cycle, beds, 'sun');
   previousKeys = new Set(['n','p','f'].filter(key => input.pressed(key)));
 }
 function frame(now) {
