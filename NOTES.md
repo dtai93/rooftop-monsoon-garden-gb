@@ -23,3 +23,14 @@ Phase 3: events, orders, overnight and full-moon market.
 - Made the day-28 market calculate crate sales and present a crop ledger, order count, losses, best bed, and weather recap.
 - Added the title menu, daily-seed reload, grow-help panel, and validated local garden snapshots.
 - Refreshed and inspected all four deterministic screenshots; verified packaging emits four images and a dossier.
+
+Phase 4: rooftop art, garden feel, HUD and audio.
+- Added a layered Saigon skyline with tube-house roofs, water tanks, wires, bougainvillea, and weather-aware sky.
+- Split rooftop concrete and tile rendering into a focused scene module with wet reflections and puddles.
+- Reworked crop sprites for distinct leaves, blossoms, produce, gloss and seeded breeze sway.
+- Extracted planter sprites with foam, clay and timber details, soil states, stage dots and selected-bed countdowns.
+- Redesigned Co Lan with a woven conical hat, face, apron, limbs, sandals and a visible watering can.
+- Added deterministic water arcs, moisture rings, flying harvest text, snail pickups and market coin glints.
+- Unified HUD paper plates with bamboo trim and clarified active-tool and harvest inventory cues.
+- Added lazy WebAudio cues for garden actions, weather, day-end and market rewards, with M to mute.
+- Refreshed and inspected all four 1280x800 scenes; local packaging emits four JPEGs under 256 KiB and a dossier.

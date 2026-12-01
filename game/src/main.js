@@ -155,7 +155,7 @@ function draw() {
   const sceneWeather = sceneFlags.storm ? 'downpour' : weatherForDay(weatherPlan, cycle.day);
   drawSkyline(ctx, marketScene ? 'night' : sceneWeather === 'downpour' ? 'storm' : 'day');
   drawRooftop(ctx, sceneWeather, cycle.hour);
-  for (let i = 0; i < beds.length; i++) drawBed(ctx, beds[i], i, selectedBed === i);
+  for (let i = 0; i < beds.length; i++) drawBed(ctx, beds[i], i, selectedBed === i, breeze);
   if (soilOverlay || sceneFlags.soil) drawBedOverlay(ctx,beds);
   if (sceneFlags.storm || weatherForDay(weatherPlan, cycle.day) === 'downpour') {
     drawDownpour(ctx);

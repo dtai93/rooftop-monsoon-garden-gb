@@ -15,7 +15,7 @@ function text(ctx, value, x, y, size, color = '#3b2a1f') {
   ctx.fillText(value, x, y);
 }
 
-export function drawBed(ctx, bed, index, selected = false) {
+export function drawBed(ctx, bed, index, selected = false, breeze = 0) {
   const { x, y } = bed;
   const rim = bed.kind === 'foam' ? '#fff8e6' : bed.kind === 'clay' ? '#bd7252' : '#9b6946';
   plate(ctx, x, y, 215, 100, rim);
@@ -62,7 +62,7 @@ export function drawBed(ctx, bed, index, selected = false) {
   if (bed.crop) {
     for (let n = 0; n < 5; n++) {
       const stage = Math.max(0, Math.min(4, bed.growthStage + (n % 3) - 1));
-      drawCrop(ctx, bed.crop, stage, x + 35 + n * 34, y + 74, .74, bed.dead || bed.moisture < 15);
+      drawCrop(ctx, bed.crop, stage, x + 35 + n * 34, y + 74, .74, bed.dead || bed.moisture < 15, breeze);
     }
   }
   for (let n = 0; n < (bed.snails ?? 0); n++) {

@@ -17,10 +17,12 @@ function leaf(ctx, x, y, rx, ry, color, angle, vein = '#b2cf7d') {
   ctx.restore();
 }
 
-export function drawCrop(ctx, crop, stage, x, y, size = 1, wilted = false) {
+export function drawCrop(ctx, crop, stage, x, y, size = 1, wilted = false, breeze = 0) {
   const plant = CROPS[crop];
   if (!plant) return;
-  ctx.save(); ctx.translate(x, y); ctx.scale(size, size);
+  ctx.save(); ctx.translate(x, y);
+  ctx.rotate(Math.sin(breeze + x * .025 + y * .01) * .035);
+  ctx.scale(size, size);
   const green = wilted ? '#8a7950' : plant.color;
   const lean = crop === 'rau-muong' ? 1.35 : crop === 'ot' ? .74 : 1;
   if (stage === 0) {
