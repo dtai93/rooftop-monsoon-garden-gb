@@ -3,6 +3,7 @@ import { HEIGHT, MAX_FRAME, STEP, WIDTH } from './core/config.js';
 import { createInput } from './core/input.js';
 import { createRandom } from './core/random.js';
 import { setupCanvas } from './render/canvas-setup.js';
+import { createBeds, selectBedAt } from './garden/beds.js';
 const canvas = document.querySelector('#garden');
 const viewport = setupCanvas(canvas);
 const ctx = viewport.context;
@@ -12,6 +13,7 @@ const params = new URLSearchParams(location.search);
 const parsedSeed = Number.parseInt(params.get('seed') ?? '7', 10);
 const random = createRandom(Number.isInteger(parsedSeed) ? parsedSeed : 7);
 const input = createInput(canvas);
+const beds = createBeds();
 let day = 17, elapsed = 0, breeze = random(), lastFrame = 0, accumulator = 0;
 let paused = false, previousKeys = new Set();
 function rounded(x,y,w,h,r,fill,stroke=ink) {
@@ -26,9 +28,9 @@ function leaf(x,y,s,color) {
   ctx.beginPath(); ctx.ellipse(x,y,s,s*.48,-.5,0,Math.PI*2); ctx.fill(); ctx.stroke();
 }
 function bed(i) {
-  const x=235+(i%3)*268, y=250+Math.floor(i/3)*130;
+  const {x,y,kind,id}=beds[i];
   const colors=['#73ad62','#6c9c4b','#4f884e','#92bd5e','#629c58','#80ad51','#4b8b55','#8ab650','#649e4c'];
-  rounded(x,y,215,100,15,i%3===0?'#f8f2df':i%3===1?'#bd7252':'#9b6946');
+  rounded(x,y,215,100,15,kind==='foam'?'#f8f2df':kind==='clay'?'#bd7252':'#9b6946');
   rounded(x+12,y+10,191,78,10,'#684b35','#684b35');
   ctx.fillStyle='#563d2d'; ctx.fillRect(x+19,y+18,177,61);
   for(let n=0;n<5;n++){
@@ -39,7 +41,9 @@ function bed(i) {
     if(stage===4){ctx.fillStyle=i===2?'#d94735':i===4?'#edc647':'#e87540';ctx.beginPath();ctx.arc(px,y+27,8,0,7);ctx.fill();ctx.strokeStyle=ink;ctx.stroke();}
   }
   rounded(x+14,y+78,78,20,6,'#fff5dc');label(`BED ${i+1}`,x+20,y+94,12);
+  if (selectedBed === id) { ctx.strokeStyle='#f6d35d';ctx.lineWidth=5;ctx.strokeRect(x-4,y-4,223,108); }
 }
+let selectedBed = 4;
 function draw() {
   ctx.fillStyle='#d9e7df';ctx.fillRect(0,0,W,H);
   ctx.fillStyle='#b9d1c5';ctx.fillRect(0,115,W,165);
@@ -70,12 +74,15 @@ function draw() {
 function step() {
   elapsed += STEP;
   breeze = random();
+  for (const press of input.takePresses()) {
+    const target = selectBedAt(beds, press);
+    if (target) selectedBed = target.id;
+  }
   const pressed = key => input.pressed(key) && !previousKeys.has(key);
   if (pressed('n')) day = Math.min(28, day + 1);
   if (pressed('p')) paused = !paused;
   if (pressed('f')) elapsed += 1;
   previousKeys = new Set(['n','p','f'].filter(key => input.pressed(key)));
-  input.takePresses();
 }
 function frame(now) {
   requestAnimationFrame(frame);
