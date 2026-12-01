@@ -30,6 +30,8 @@ import { marketForDay, nextMarketDay } from './garden/market-days.js';
 import { CROPS } from './garden/crop-catalog.js';
 import { companionPairs } from './garden/companion-planting.js';
 import { drawCanCursor } from './render/can-cursor.js';
+import { drawSkyline } from './render/skyline-backdrop.js';
+import { drawRooftop } from './render/rooftop-scene.js';
 const canvas = document.querySelector('#garden');
 const viewport = setupCanvas(canvas);
 const ctx = viewport.context;
@@ -167,13 +169,9 @@ function bed(i) {
 let selectedBed = 4;
 function draw() {
   const marketScene = sceneFlags.market || seasonEnded;
-  ctx.fillStyle='#d9e7df';ctx.fillRect(0,0,W,H);
-  ctx.fillStyle='#b9d1c5';ctx.fillRect(0,115,W,165);
-  for(let i=0;i<8;i++){rounded(i*175-20,155+(i%3)*18,100,95,8,['#e7bd8c','#d08c69','#e2d0aa'][i%3]);rounded(i*175+25,142+(i%3)*18,38,26,6,'#718f82');}
-  ctx.fillStyle='#cf9a70';ctx.fillRect(0,270,W,530);
-  ctx.strokeStyle='#b87d5c';ctx.lineWidth=3;for(let x=0;x<W;x+=70){ctx.beginPath();ctx.moveTo(x,285);ctx.lineTo(x,800);ctx.stroke();}
-  for(let y=330;y<800;y+=90){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
-  ctx.fillStyle='#594637';ctx.fillRect(0,259,W,15);ctx.fillRect(0,243,12,40);ctx.fillRect(W-12,243,12,40);
+  const sceneWeather = sceneFlags.storm ? 'downpour' : weatherForDay(weatherPlan, cycle.day);
+  drawSkyline(ctx, marketScene ? 'night' : sceneWeather === 'downpour' ? 'storm' : 'day');
+  drawRooftop(ctx, sceneWeather, cycle.hour);
   for(let i=0;i<9;i++)bed(i);
   if (soilOverlay || sceneFlags.soil) drawBedOverlay(ctx,beds);
   if (sceneFlags.storm || weatherForDay(weatherPlan, cycle.day) === 'downpour') {
