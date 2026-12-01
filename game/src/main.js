@@ -9,6 +9,8 @@ import { advanceClock, createDayCycle, finishDay } from './garden/day-cycle.js';
 import { createToolState, chooseTool, refillCan, useTool } from './garden/tools.js';
 import { createGardener, updateGardener, walkToBed } from './garden/gardener-lan.js';
 import { drawGardener } from './render/gardener-sprite.js';
+import { drawCalendar } from './ui/calendar-strip.js';
+import { drawInventory } from './ui/inventory-bar.js';
 const canvas = document.querySelector('#garden');
 const viewport = setupCanvas(canvas);
 const ctx = viewport.context;
@@ -61,13 +63,14 @@ function draw() {
   drawGardener(ctx,gardener);
   rounded(26,18,267,59,15,cream);label('ROOFTOP MONSOON',43,56,25);
   rounded(307,15,947,72,14,cream);label(`RAINY SEASON · DAY ${cycle.day} / 28`,326,44,21);label(`D${cycle.day} TODAY`,335,73,18,'#c84c35');
-  for(let i=0;i<10;i++){const marker=cycle.day+i;rounded(516+i*69,28,58,43,9,marker===28?'#efcb67':marker===cycle.day?'#ef8c63':'#e6efdc');label(marker<=28?'D'+marker:'·',523+i*69,56,15);}
   label('D18 DOWNPOUR · D19 HEAT',888,76,15,'#395f78');
+  drawCalendar(ctx,cycle.day);
   rounded(1000,99,247,90,13,cream);label('CO BA · 6 BASIL BY D20',1014,127,16);label('ORDER  4 / 6',1014,158,19,green);
-  rounded(495,678,730,104,14,cream);label('SEEDS',514,705,17);label('🌿 SPINACH  4   BASIL  3   CHILI  2   TOMATO  2   LUFFA  2   GOLD  2',514,733,15);
-  label('HARVEST CRATE',514,760,16);label('CHILI  4   BASIL  2   TOMATO  1     186,000 ₫',677,760,16);
+  drawInventory(ctx,toolState);
   rounded(827,602,202,42,11,'#fff1c8');label(`MOISTURE ${beds[selectedBed].moisture}%`,838,630,17,green);
-  label('+4 CHILI',750,599,22,'#bb3f2e');label('+1 / DAY',452,494,16,green);
+  label('+4 CHILI',850,669,20,'#bb3f2e');
+  ctx.strokeStyle='#6b9b58';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(701,331);ctx.lineTo(768,331);ctx.stroke();
+  label('+1 / DAY',699,323,14,green);
   rounded(26,505,190,55,10,cream);label(`${toolState.tool.toUpperCase()} · ${toolState.message}`,36,538,13,green);
 }
 function step() {
