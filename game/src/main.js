@@ -2,8 +2,10 @@
 import { HEIGHT, MAX_FRAME, STEP, WIDTH } from './core/config.js';
 import { createInput } from './core/input.js';
 import { createRandom } from './core/random.js';
+import { setupCanvas } from './render/canvas-setup.js';
 const canvas = document.querySelector('#garden');
-const ctx = canvas.getContext('2d');
+const viewport = setupCanvas(canvas);
+const ctx = viewport.context;
 const W = WIDTH, H = HEIGHT;
 const ink = '#3b2a1f', cream = '#fff4d8', green = '#47784b';
 const params = new URLSearchParams(location.search);
@@ -39,7 +41,6 @@ function bed(i) {
   rounded(x+14,y+78,78,20,6,'#fff5dc');label(`BED ${i+1}`,x+20,y+94,12);
 }
 function draw() {
-  const scale=Math.min(canvas.width/W,canvas.height/H);ctx.setTransform(scale,0,0,scale,(canvas.width-W*scale)/2,(canvas.height-H*scale)/2);
   ctx.fillStyle='#d9e7df';ctx.fillRect(0,0,W,H);
   ctx.fillStyle='#b9d1c5';ctx.fillRect(0,115,W,165);
   for(let i=0;i<8;i++){rounded(i*175-20,155+(i%3)*18,100,95,8,['#e7bd8c','#d08c69','#e2d0aa'][i%3]);rounded(i*175+25,142+(i%3)*18,38,26,6,'#718f82');}
@@ -66,12 +67,6 @@ function draw() {
   rounded(827,602,202,42,11,'#fff1c8');label(`MOISTURE ${Math.round(34+breeze*5)} → 70`,838,630,17,green);
   label('+4 CHILI',750,599,22,'#bb3f2e');label('+1 / DAY',452,494,16,green);
 }
-function resize() {
-  const ratio = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = Math.round(innerWidth * ratio);
-  canvas.height = Math.round(innerHeight * ratio);
-  draw();
-}
 function step() {
   elapsed += STEP;
   breeze = random();
@@ -92,7 +87,7 @@ function frame(now) {
   } else accumulator = 0;
   draw();
 }
-window.addEventListener('resize', resize);
-resize();
+window.addEventListener('resize', viewport.resize);
+viewport.resize();
 requestAnimationFrame(frame);
 window.__shotReady=true;
