@@ -6,6 +6,9 @@ import { setupCanvas } from './render/canvas-setup.js';
 import { createBeds, selectBedAt } from './garden/beds.js';
 import { drawCrop } from './render/crop-sprites.js';
 import { advanceClock, createDayCycle, finishDay } from './garden/day-cycle.js';
+import { createToolState, chooseTool, refillCan, useTool } from './garden/tools.js';
+import { createGardener, updateGardener, walkToBed } from './garden/gardener-lan.js';
+import { drawGardener } from './render/gardener-sprite.js';
 const canvas = document.querySelector('#garden');
 const viewport = setupCanvas(canvas);
 const ctx = viewport.context;
@@ -16,9 +19,11 @@ const parsedSeed = Number.parseInt(params.get('seed') ?? '7', 10);
 const random = createRandom(Number.isInteger(parsedSeed) ? parsedSeed : 7);
 const input = createInput(canvas);
 const beds = createBeds();
+const toolState = createToolState();
+const gardener = createGardener();
 const cycle = createDayCycle(17);
 let elapsed = 0, breeze = random(), lastFrame = 0, accumulator = 0;
-let paused = false, previousKeys = new Set();
+let paused = false;
 function rounded(x,y,w,h,r,fill,stroke=ink) {
   ctx.beginPath(); ctx.roundRect(x,y,w,h,r); ctx.fillStyle=fill; ctx.fill();
   ctx.lineWidth=3; ctx.strokeStyle=stroke; ctx.stroke();
@@ -52,14 +57,8 @@ function draw() {
   for(let y=330;y<800;y+=90){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
   ctx.fillStyle='#594637';ctx.fillRect(0,259,W,15);ctx.fillRect(0,243,12,40);ctx.fillRect(W-12,243,12,40);
   for(let i=0;i<9;i++)bed(i);
-  rounded(55,330,125,155,25,'#4e9db0');label('RAIN',78,390,21);label('BARREL',70,417,19);label('38 L',83,461,25);
-  // Co Lan, her broad leaf hat, green apron and unmistakable hand-held watering can.
-  ctx.fillStyle='#273b31';ctx.beginPath();ctx.ellipse(1110,574,42,19,0,0,7);ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=3;ctx.stroke();
-  ctx.fillStyle='#e2aa79';ctx.beginPath();ctx.arc(1110,550,19,0,7);ctx.fill();ctx.stroke();
-  rounded(1087,567,47,83,12,'#3f754c');ctx.fillStyle='#e4c49b';ctx.fillRect(1092,651,15,54);ctx.fillRect(1117,651,15,54);
-  rounded(1019,618,47,27,8,'#75a54f');ctx.fillRect(1010,614,17,7);label('CO LAN',1067,735,22);
-  rounded(945,588,60,37,8,'#5c9b57');ctx.strokeStyle=ink;ctx.lineWidth=5;ctx.beginPath();ctx.arc(1002,606,14,-1.2,1.2);ctx.stroke();
-  ctx.strokeStyle='#6ebbd1';ctx.lineWidth=3;for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(929+i*8,612+i*3);ctx.lineTo(899+i*8,670+i*3);ctx.stroke();}
+  rounded(55,330,125,155,25,'#4e9db0');label('RAIN',78,390,21);label('BARREL',70,417,19);label(`${toolState.barrel} L`,83,461,25);
+  drawGardener(ctx,gardener);
   rounded(26,18,267,59,15,cream);label('ROOFTOP MONSOON',43,56,25);
   rounded(307,15,947,72,14,cream);label(`RAINY SEASON · DAY ${cycle.day} / 28`,326,44,21);label(`D${cycle.day} TODAY`,335,73,18,'#c84c35');
   for(let i=0;i<10;i++){const marker=cycle.day+i;rounded(516+i*69,28,58,43,9,marker===28?'#efcb67':marker===cycle.day?'#ef8c63':'#e6efdc');label(marker<=28?'D'+marker:'·',523+i*69,56,15);}
@@ -67,22 +66,36 @@ function draw() {
   rounded(1000,99,247,90,13,cream);label('CO BA · 6 BASIL BY D20',1014,127,16);label('ORDER  4 / 6',1014,158,19,green);
   rounded(495,678,730,104,14,cream);label('SEEDS',514,705,17);label('🌿 SPINACH  4   BASIL  3   CHILI  2   TOMATO  2   LUFFA  2   GOLD  2',514,733,15);
   label('HARVEST CRATE',514,760,16);label('CHILI  4   BASIL  2   TOMATO  1     186,000 ₫',677,760,16);
-  rounded(827,602,202,42,11,'#fff1c8');label(`MOISTURE ${Math.round(34+breeze*5)} → 70`,838,630,17,green);
+  rounded(827,602,202,42,11,'#fff1c8');label(`MOISTURE ${beds[selectedBed].moisture}%`,838,630,17,green);
   label('+4 CHILI',750,599,22,'#bb3f2e');label('+1 / DAY',452,494,16,green);
+  rounded(26,505,190,55,10,cream);label(`${toolState.tool.toUpperCase()} · ${toolState.message}`,36,538,13,green);
 }
 function step() {
   elapsed += STEP;
   breeze = random();
+  updateGardener(gardener, STEP);
   for (const press of input.takePresses()) {
     const target = selectBedAt(beds, press);
-    if (target) selectedBed = target.id;
+    if (target) {
+      selectedBed = target.id;
+      walkToBed(gardener, target);
+      if (press.button === 0) useTool(toolState, target);
+    }
+    if (press.button === 0 && press.x < 190 && press.y > 320 && press.y < 500) refillCan(toolState);
   }
-  const pressed = key => input.pressed(key) && !previousKeys.has(key);
-  if (pressed('n')) finishDay(cycle, beds, 'sun');
-  if (pressed('p')) paused = !paused;
-  if (pressed('f')) elapsed += 1;
+  for (const key of input.takeKeys()) {
+    if (['q','w','e','r'].includes(key)) chooseTool(toolState, key);
+    const seedIndex = Number.parseInt(key, 10) - 1;
+    if (seedIndex >= 0 && seedIndex < 6) {
+      toolState.seed = seedIndex;
+      toolState.tool = 'trowel';
+    }
+    if (key === 'b') refillCan(toolState);
+    if (key === 'n') finishDay(cycle, beds, 'sun');
+    if (key === 'p') paused = !paused;
+    if (key === 'f') elapsed += 1;
+  }
   if (advanceClock(cycle, STEP)) finishDay(cycle, beds, 'sun');
-  previousKeys = new Set(['n','p','f'].filter(key => input.pressed(key)));
 }
 function frame(now) {
   requestAnimationFrame(frame);

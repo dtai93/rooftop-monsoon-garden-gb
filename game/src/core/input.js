@@ -1,6 +1,7 @@
 // Collect keyboard and pointer intent independently of the fixed-step simulation.
 export function createInput(canvas) {
   const keys = new Set();
+  const keyPresses = [];
   const presses = [];
   let pointer = { x: 0, y: 0, down: false, right: false };
   function point(event) {
@@ -12,7 +13,9 @@ export function createInput(canvas) {
   }
   window.addEventListener('keydown', event => {
     if ([' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) event.preventDefault();
-    keys.add(event.key.toLowerCase());
+    const key = event.key.toLowerCase();
+    if (!keys.has(key)) keyPresses.push(key);
+    keys.add(key);
   });
   window.addEventListener('keyup', event => keys.delete(event.key.toLowerCase()));
   canvas.addEventListener('pointermove', event => { pointer = { ...pointer, ...point(event) }; });
@@ -25,6 +28,7 @@ export function createInput(canvas) {
   canvas.addEventListener('contextmenu', event => event.preventDefault());
   return {
     pressed(key) { return keys.has(key.toLowerCase()); },
+    takeKeys() { return keyPresses.splice(0); },
     takePresses() { return presses.splice(0); },
     pointer() { return pointer; },
   };
