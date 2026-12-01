@@ -31,5 +31,7 @@ export function createInput(canvas) {
     takeKeys() { return keyPresses.splice(0); },
     takePresses() { return presses.splice(0); },
     pointer() { return pointer; },
+    queueKey(key) { keyPresses.push(key.toLowerCase()); },
+    queuePointer(x, y, button = 0) { presses.push({ x, y, button }); },
   };
 }

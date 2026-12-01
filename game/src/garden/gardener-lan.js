@@ -1,6 +1,6 @@
 // Move Co Lan smoothly toward the walkway beside the bed the player is tending.
 export function createGardener() {
-  return { x: 1110, y: 705, targetX: 1110, targetY: 705, walking: false };
+  return { x: 1110, y: 640, targetX: 1110, targetY: 640, walking: false };
 }
 
 export function walkToBed(gardener, bed) {

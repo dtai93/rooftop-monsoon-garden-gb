@@ -1,5 +1,5 @@
 // Copy the offline game and its screenshots, then build the make.fun dossier with the scorer's caps.
-import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier, type DossierCaps } from './vendor/makefun-game.ts';
@@ -17,5 +17,6 @@ const caps: DossierCaps = {
 mkdirSync(out, { recursive: true });
 cpSync(join(root, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
-cpSync(join(root, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+const screenshots = join(root, 'screenshots');
+if (existsSync(screenshots)) cpSync(screenshots, join(out, 'screenshots'), { recursive: true });
 writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));

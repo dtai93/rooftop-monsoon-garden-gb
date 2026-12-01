@@ -10,7 +10,7 @@ function plate(ctx, x, y, w, h) {
 export function drawInventory(ctx, state) {
   const x = 495, y = 678, cell = 100;
   plate(ctx, x, y, 730, 104);
-  ctx.fillStyle = '#3b2a1f'; ctx.font = '700 16px "Trebuchet MS", sans-serif';
+  ctx.fillStyle = '#3b2a1f'; ctx.font = '700 16px "Trebuchet MS", "Segoe UI", Arial, sans-serif';
   ctx.fillText('SEEDS', x + 14, y + 21);
   ctx.fillText('HARVEST', x + 14, y + 71);
   for (let index = 0; index < CROP_ORDER.length; index += 1) {
@@ -21,13 +21,13 @@ export function drawInventory(ctx, state) {
     }
     ctx.fillStyle = CROPS[CROP_ORDER[index]].produce;
     ctx.beginPath(); ctx.arc(cx + 6, y + 21, 7, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#3b2a1f'; ctx.font = '700 14px "Trebuchet MS", sans-serif';
+    ctx.fillStyle = '#3b2a1f'; ctx.font = '700 14px "Trebuchet MS", "Segoe UI", Arial, sans-serif';
     ctx.fillText(shortNames[index], cx + 17, y + 25);
-    ctx.font = '700 20px "Trebuchet MS", sans-serif';
+    ctx.font = '700 20px "Trebuchet MS", "Segoe UI", Arial, sans-serif';
     ctx.fillText(String(state.seeds[index]), cx + 72, y + 25);
-    ctx.font = '700 18px "Trebuchet MS", sans-serif';
+    ctx.font = '700 18px "Trebuchet MS", "Segoe UI", Arial, sans-serif';
     ctx.fillText(String(state.harvests[CROP_ORDER[index]]), cx + 17, y + 76);
   }
-  ctx.font = '700 16px "Trebuchet MS", sans-serif';
+  ctx.font = '700 16px "Trebuchet MS", "Segoe UI", Arial, sans-serif';
   ctx.fillText(`WATER ${state.water}/6 · ${state.tool.toUpperCase()} · 186,000 ₫`, x + 320, y + 96);
 }

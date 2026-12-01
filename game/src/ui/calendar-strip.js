@@ -3,7 +3,7 @@ export function drawCalendar(ctx, day) {
   const x = 308, y = 96, gap = 4, cellW = 76, cellH = 25;
   ctx.fillStyle = '#fff4d8'; ctx.strokeStyle = '#3b2a1f'; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.roundRect(x, y, 584, 112, 13); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#3b2a1f'; ctx.font = '700 15px "Trebuchet MS", sans-serif';
+  ctx.fillStyle = '#3b2a1f'; ctx.font = '700 15px "Trebuchet MS", "Segoe UI", Arial, sans-serif';
   ctx.fillText('SEASON CALENDAR · 4 WEEKS', x + 12, y + 20);
   for (let index = 1; index <= 28; index += 1) {
     const column = (index - 1) % 7, row = Math.floor((index - 1) / 7);

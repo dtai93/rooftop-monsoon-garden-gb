@@ -21,7 +21,8 @@ export function growCrops(beds) {
 
 export function settleSoil(beds, weather = 'sun') {
   for (const bed of beds) {
-    const evaporation = weather === 'heat' ? 40 : bed.kind === 'foam' ? 32 : bed.kind === 'clay' ? 18 : 25;
+    let evaporation = weather === 'heat' ? 40 : bed.kind === 'foam' ? 32 : bed.kind === 'clay' ? 18 : 25;
+    if (bed.mulched) evaporation = Math.ceil(evaporation / 2);
     const rainfall = weather === 'downpour' ? 45 : weather === 'rain' ? 20 : 0;
     bed.moisture = Math.max(0, Math.min(100, bed.moisture - evaporation + rainfall));
   }

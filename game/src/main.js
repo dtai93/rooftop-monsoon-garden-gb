@@ -11,6 +11,12 @@ import { createGardener, updateGardener, walkToBed } from './garden/gardener-lan
 import { drawGardener } from './render/gardener-sprite.js';
 import { drawCalendar } from './ui/calendar-strip.js';
 import { drawInventory } from './ui/inventory-bar.js';
+import { stageShot } from './shots/shot-scenes.js';
+import { drawBedOverlay } from './ui/bed-overlay.js';
+import { drawSeedCatalog } from './ui/seed-catalog-gantt.js';
+import { drawSeasonLedger } from './ui/season-ledger.js';
+import { drawDownpour } from './render/weather-fx.js';
+import { drawOrderCard } from './ui/order-cards.js';
 const canvas = document.querySelector('#garden');
 const viewport = setupCanvas(canvas);
 const ctx = viewport.context;
@@ -24,14 +30,17 @@ const beds = createBeds();
 const toolState = createToolState();
 const gardener = createGardener();
 const cycle = createDayCycle(17);
+const shotName = params.get('shot');
+let sceneFlags = {};
+let soilOverlay = false;
 let elapsed = 0, breeze = random(), lastFrame = 0, accumulator = 0;
-let paused = false;
+let paused = false, fastForward = false;
 function rounded(x,y,w,h,r,fill,stroke=ink) {
   ctx.beginPath(); ctx.roundRect(x,y,w,h,r); ctx.fillStyle=fill; ctx.fill();
   ctx.lineWidth=3; ctx.strokeStyle=stroke; ctx.stroke();
 }
 function label(text,x,y,size=20,color=ink,weight=700) {
-  ctx.fillStyle=color; ctx.font=`${weight} ${size}px "Trebuchet MS", sans-serif`; ctx.fillText(text,x,y);
+  ctx.fillStyle=color; ctx.font=`${weight} ${size}px "Trebuchet MS", "Segoe UI", Arial, sans-serif`; ctx.fillText(text,x,y);
 }
 function leaf(x,y,s,color) {
   ctx.fillStyle=color; ctx.strokeStyle=ink; ctx.lineWidth=2;
@@ -44,7 +53,7 @@ function bed(i) {
   ctx.fillStyle='#563d2d'; ctx.fillRect(x+19,y+18,177,61);
   for(let n=0;n<5;n++){
     const px=x+35+n*34, stage=(beds[i].growthStage+n%3)%5;
-    drawCrop(ctx,beds[i].crop,stage,px,y+70,.62);
+    drawCrop(ctx,beds[i].crop,stage,px,y+70,.62,beds[i].dead || beds[i].moisture < 15);
   }
   rounded(x+14,y+78,78,20,6,'#fff5dc');label(`BED ${i+1}`,x+20,y+94,12);
   if (selectedBed === id) { ctx.strokeStyle='#f6d35d';ctx.lineWidth=5;ctx.strokeRect(x-4,y-4,223,108); }
@@ -59,33 +68,63 @@ function draw() {
   for(let y=330;y<800;y+=90){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
   ctx.fillStyle='#594637';ctx.fillRect(0,259,W,15);ctx.fillRect(0,243,12,40);ctx.fillRect(W-12,243,12,40);
   for(let i=0;i<9;i++)bed(i);
+  if (soilOverlay || sceneFlags.soil) drawBedOverlay(ctx,beds);
+  if (sceneFlags.storm) {
+    drawDownpour(ctx);
+    for (const x of [605, 645]) {
+      ctx.fillStyle='#d9b46b';ctx.beginPath();ctx.ellipse(x,330,13,6,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#a86c48';ctx.beginPath();ctx.arc(x,325,7,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle='#553b2b';ctx.lineWidth=2;ctx.stroke();
+      ctx.beginPath();ctx.arc(x,325,3,0,Math.PI*1.6);ctx.stroke();
+    }
+  }
   rounded(55,330,125,155,25,'#4e9db0');label('RAIN',78,390,21);label('BARREL',70,417,19);label(`${toolState.barrel} L`,83,461,25);
   drawGardener(ctx,gardener);
+  if (sceneFlags.cover) {
+    ctx.strokeStyle='#6ebbd1';ctx.lineWidth=3;
+    for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(gardener.x-102+i*8,gardener.y-82+i*3);ctx.quadraticCurveTo(900+i*5,340+i*5,875+i*7,322+i*5);ctx.stroke();}
+  }
   rounded(26,18,267,59,15,cream);label('ROOFTOP MONSOON',43,56,25);
   rounded(307,15,947,72,14,cream);label(`RAINY SEASON · DAY ${cycle.day} / 28`,326,44,21);label(`D${cycle.day} TODAY`,335,73,18,'#c84c35');
-  label('D18 DOWNPOUR · D19 HEAT',888,76,15,'#395f78');
+  const forecast = sceneFlags.storm ? 'D18 DOWNPOUR · BARREL +22 L' :
+    cycle.day === 4 ? 'D5 CLOUD · D6 SUN' : cycle.day === 28 ? 'FULL-MOON MARKET' : 'D18 DOWNPOUR · D19 HEAT';
+  label(forecast,888,76,15,'#395f78');
   drawCalendar(ctx,cycle.day);
-  rounded(1000,99,247,90,13,cream);label('CO BA · 6 BASIL BY D20',1014,127,16);label('ORDER  4 / 6',1014,158,19,green);
   drawInventory(ctx,toolState);
-  rounded(827,602,202,42,11,'#fff1c8');label(`MOISTURE ${beds[selectedBed].moisture}%`,838,630,17,green);
-  label('+4 CHILI',850,669,20,'#bb3f2e');
-  ctx.strokeStyle='#6b9b58';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(701,331);ctx.lineTo(768,331);ctx.stroke();
-  label('+1 / DAY',699,323,14,green);
-  rounded(26,505,190,55,10,cream);label(`${toolState.tool.toUpperCase()} · ${toolState.message}`,36,538,13,green);
+  if (sceneFlags.plan) {
+    drawSeedCatalog(ctx,cycle.day);
+    rounded(248,329,176,32,8,cream);label('GOLD SEED · READY D22',257,351,13,green);
+  }
+  if (sceneFlags.storm) {
+    rounded(278,358,164,29,7,'#f8d7c5');label('TOMATO · SPLIT RISK',284,378,13,'#b5392e');
+    rounded(534,342,132,27,7,cream);label('2 SNAILS · BASIL',540,361,12,'#805725');
+    ctx.fillStyle='#47784b';ctx.beginPath();ctx.moveTo(770,250);ctx.lineTo(986,250);ctx.lineTo(974,268);ctx.lineTo(782,268);ctx.fill();
+    label('SHADE NET',827,265,12,cream);
+  }
+  if (sceneFlags.market) {
+    ctx.fillStyle='#f0d477';ctx.beginPath();ctx.arc(1110,145,43,0,Math.PI*2);ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=3;ctx.stroke();
+    rounded(27,515,226,137,12,'#e1aa65');label('FULL-MOON MARKET',39,548,17);
+    label('SELL CRATES · +186,000 ₫',39,581,15,ink);label('LUFFA x3 · GOLD x4',39,613,15,ink);
+    drawSeasonLedger(ctx,beds);
+  }
+  if (sceneFlags.cover || !shotName) {
+    const selected = beds[selectedBed];
+    rounded(827,602,202,42,11,'#fff1c8');
+    label(`MOISTURE ${selected.lastMoisture ?? selected.moisture} → ${selected.moisture}`,838,630,17,green);
+    label('+4 CHILI',850,669,20,'#bb3f2e');
+    ctx.strokeStyle='#6b9b58';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(701,331);ctx.lineTo(768,331);ctx.stroke();
+    label('+1 / DAY',699,323,14,green);
+  }
+  if (!sceneFlags.market) {
+    rounded(26,505,190,55,10,cream);label(`${toolState.tool.toUpperCase()} · ${toolState.message}`,36,538,13,green);
+    drawOrderCard(ctx,sceneFlags.storm);
+  }
 }
 function step() {
   elapsed += STEP;
   breeze = random();
+  toolState.dragCooldown = Math.max(0, toolState.dragCooldown - STEP);
   updateGardener(gardener, STEP);
-  for (const press of input.takePresses()) {
-    const target = selectBedAt(beds, press);
-    if (target) {
-      selectedBed = target.id;
-      walkToBed(gardener, target);
-      if (press.button === 0) useTool(toolState, target);
-    }
-    if (press.button === 0 && press.x < 190 && press.y > 320 && press.y < 500) refillCan(toolState);
-  }
   for (const key of input.takeKeys()) {
     if (['q','w','e','r'].includes(key)) chooseTool(toolState, key);
     const seedIndex = Number.parseInt(key, 10) - 1;
@@ -95,22 +134,55 @@ function step() {
     }
     if (key === 'b') refillCan(toolState);
     if (key === 'n') finishDay(cycle, beds, 'sun');
-    if (key === 'p') paused = !paused;
-    if (key === 'f') elapsed += 1;
+    if (key === 'f') fastForward = !fastForward;
+    if (key === 'v') soilOverlay = !soilOverlay;
+  }
+  for (const press of input.takePresses()) {
+    const target = selectBedAt(beds, press);
+    if (target) {
+      selectedBed = target.id;
+      walkToBed(gardener, target);
+      if (press.button === 0) {
+        useTool(toolState, target);
+        toolState.dragCooldown = .24;
+      }
+    }
+    if (press.button === 0 && press.x < 190 && press.y > 320 && press.y < 500) refillCan(toolState);
+  }
+  const pointer = input.pointer();
+  if (pointer.down && toolState.tool === 'can' && toolState.dragCooldown === 0) {
+    const target = selectBedAt(beds, pointer);
+    if (target) {
+      selectedBed = target.id;
+      walkToBed(gardener, target);
+      useTool(toolState, target);
+      toolState.dragCooldown = .24;
+    }
   }
   if (advanceClock(cycle, STEP)) finishDay(cycle, beds, 'sun');
 }
 function frame(now) {
   requestAnimationFrame(frame);
+  const keys = input.takeKeys();
+  if (keys.includes('p')) paused = !paused;
+  for (const key of keys) if (key !== 'p') input.queueKey(key);
   const delta = Math.min((now - lastFrame) / 1000, MAX_FRAME);
   lastFrame = now;
   if (!paused) {
-    accumulator += delta;
+    accumulator += delta * (fastForward ? 4 : 1);
     while (accumulator >= STEP) { step(); accumulator -= STEP; }
   } else accumulator = 0;
   draw();
 }
 window.addEventListener('resize', viewport.resize);
 viewport.resize();
-requestAnimationFrame(frame);
-window.__shotReady=true;
+if (shotName) {
+  sceneFlags = stageShot(shotName, { cycle, beds, input, step, gardener, toolState });
+  if (sceneFlags.storm) toolState.barrel += 22;
+  draw();
+  window.__shotReady = true;
+} else {
+  draw();
+  window.__shotReady = true;
+  requestAnimationFrame(frame);
+}
