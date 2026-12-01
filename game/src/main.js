@@ -32,6 +32,7 @@ import { companionPairs } from './garden/companion-planting.js';
 import { drawCanCursor } from './render/can-cursor.js';
 import { drawSkyline } from './render/skyline-backdrop.js';
 import { drawRooftop } from './render/rooftop-scene.js';
+import { drawParticles } from './render/particles.js';
 const canvas = document.querySelector('#garden');
 const viewport = setupCanvas(canvas);
 const ctx = viewport.context;
@@ -147,10 +148,7 @@ function draw() {
   rounded(55,330,125,155,25,'#4e9db0');label('RAIN',78,390,21);label('BARREL',70,417,19);label(`${toolState.barrel} L`,83,461,25);
   rounded(55,493,137,40,9,'#b7794d');label(`COMPOST ${toolState.compost.ready}`,64,520,14,cream);
   drawGardener(ctx, gardener, { storm: sceneFlags.storm });
-  if (sceneFlags.cover) {
-    ctx.strokeStyle='#6ebbd1';ctx.lineWidth=3;
-    for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(gardener.x-102+i*8,gardener.y-82+i*3);ctx.quadraticCurveTo(900+i*5,340+i*5,875+i*7,322+i*5);ctx.stroke();}
-  }
+  drawParticles(ctx, { scene: sceneFlags, gardener, bed: beds[selectedBed], time: elapsed });
   rounded(26,18,267,59,15,cream);label('ROOFTOP MONSOON',43,56,25);
   rounded(307,15,947,72,14,cream);label(`RAINY SEASON · DAY ${cycle.day} / 28`,326,44,21);label(`D${cycle.day} TODAY`,335,73,18,'#c84c35');
   const upcoming = forecastWindow(weatherPlan, cycle.day, 3);
@@ -188,7 +186,6 @@ function draw() {
     const selected = beds[selectedBed];
     rounded(827,602,202,42,11,'#fff1c8');
     label(`MOISTURE ${selected.lastMoisture ?? selected.moisture} → ${selected.moisture}`,838,630,17,green);
-    label('+4 CHILI',850,669,20,'#bb3f2e');
     for (const [basil, crop] of companionPairs(beds)) {
       const y = basil.y + 52;
       ctx.strokeStyle='#6b9b58';ctx.lineWidth=3;ctx.beginPath();
