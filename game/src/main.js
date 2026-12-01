@@ -17,6 +17,7 @@ import { drawSeedCatalog } from './ui/seed-catalog-gantt.js';
 import { drawSeasonLedger } from './ui/season-ledger.js';
 import { drawDownpour } from './render/weather-fx.js';
 import { drawOrderCard } from './ui/order-cards.js';
+import { matureCompost, applyCompost } from './garden/compost-bucket.js';
 const canvas = document.querySelector('#garden');
 const viewport = setupCanvas(canvas);
 const ctx = viewport.context;
@@ -38,6 +39,9 @@ let paused = false, fastForward = false;
 function rounded(x,y,w,h,r,fill,stroke=ink) {
   ctx.beginPath(); ctx.roundRect(x,y,w,h,r); ctx.fillStyle=fill; ctx.fill();
   ctx.lineWidth=3; ctx.strokeStyle=stroke; ctx.stroke();
+}
+function endDay(weather) {
+  if (finishDay(cycle, beds, weather)) matureCompost(toolState.compost);
 }
 function label(text,x,y,size=20,color=ink,weight=700) {
   ctx.fillStyle=color; ctx.font=`${weight} ${size}px "Trebuchet MS", "Segoe UI", Arial, sans-serif`; ctx.fillText(text,x,y);
@@ -79,6 +83,7 @@ function draw() {
     }
   }
   rounded(55,330,125,155,25,'#4e9db0');label('RAIN',78,390,21);label('BARREL',70,417,19);label(`${toolState.barrel} L`,83,461,25);
+  rounded(55,493,137,40,9,'#b7794d');label(`COMPOST ${toolState.compost.ready}`,64,520,14,cream);
   drawGardener(ctx,gardener);
   if (sceneFlags.cover) {
     ctx.strokeStyle='#6ebbd1';ctx.lineWidth=3;
@@ -133,7 +138,7 @@ function step() {
       toolState.tool = 'trowel';
     }
     if (key === 'b') refillCan(toolState);
-    if (key === 'n') finishDay(cycle, beds, 'sun');
+    if (key === 'n') endDay('sun');
     if (key === 'f') fastForward = !fastForward;
     if (key === 'v') soilOverlay = !soilOverlay;
   }
@@ -148,6 +153,10 @@ function step() {
       }
     }
     if (press.button === 0 && press.x < 190 && press.y > 320 && press.y < 500) refillCan(toolState);
+    if (press.button === 0 && press.x < 195 && press.y >= 490 && press.y < 535) {
+      const applied = applyCompost(toolState.compost, beds[selectedBed]);
+      toolState.message = applied ? `COMPOSTED BED ${selectedBed + 1} · +2 FERTILITY` : 'COMPOST READY IN 3 DAYS';
+    }
   }
   const pointer = input.pointer();
   if (pointer.down && toolState.tool === 'can' && toolState.dragCooldown === 0) {
@@ -159,7 +168,7 @@ function step() {
       toolState.dragCooldown = .24;
     }
   }
-  if (advanceClock(cycle, STEP)) finishDay(cycle, beds, 'sun');
+  if (advanceClock(cycle, STEP)) endDay('sun');
 }
 function frame(now) {
   requestAnimationFrame(frame);

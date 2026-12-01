@@ -1,6 +1,8 @@
 // Manage selected gardening tool, seed packets, harvests and finite watering-can charges.
 import { CROPS, CROP_ORDER } from './crop-catalog.js';
 import { refillFromBarrel } from './rain-barrel.js';
+import { createCompostBucket, addCompostScraps } from './compost-bucket.js';
+import { spendFertility } from './soil-fertility.js';
 
 export function createToolState() {
   return {
@@ -8,6 +10,7 @@ export function createToolState() {
     seeds: [4, 3, 2, 2, 2, 2],
     harvests: { 'rau-muong': 0, 'hung-que': 2, ot: 4, 'ca-chua': 1, muop: 0, 'cuc-vang': 0 },
     mulch: 3, message: 'CAN READY · 6 POURS',
+    compost: createCompostBucket(),
   };
 }
 
@@ -31,7 +34,8 @@ export function useTool(state, bed) {
   if (state.tool === 'basket' && bed.crop && bed.growthStage === 4) {
     const crop = CROPS[bed.crop];
     state.harvests[bed.crop] += 4;
-    bed.fertility = Math.max(1, bed.fertility - 1);
+    spendFertility(bed);
+    addCompostScraps(state.compost);
     if (bed.remainingRegrows > 0) {
       bed.remainingRegrows -= 1;
       bed.growthStage = 1;
