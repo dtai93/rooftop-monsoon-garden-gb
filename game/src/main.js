@@ -146,7 +146,7 @@ function draw() {
   drawStormDamage(ctx,beds);
   rounded(55,330,125,155,25,'#4e9db0');label('RAIN',78,390,21);label('BARREL',70,417,19);label(`${toolState.barrel} L`,83,461,25);
   rounded(55,493,137,40,9,'#b7794d');label(`COMPOST ${toolState.compost.ready}`,64,520,14,cream);
-  drawGardener(ctx,gardener);
+  drawGardener(ctx, gardener, { storm: sceneFlags.storm });
   if (sceneFlags.cover) {
     ctx.strokeStyle='#6ebbd1';ctx.lineWidth=3;
     for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(gardener.x-102+i*8,gardener.y-82+i*3);ctx.quadraticCurveTo(900+i*5,340+i*5,875+i*7,322+i*5);ctx.stroke();}
