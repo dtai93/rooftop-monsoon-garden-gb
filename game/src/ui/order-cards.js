@@ -1,10 +1,11 @@
 // Draw illustrated neighbour portraits and their living order progress.
+import { drawPaperCard } from './paper-card.js';
+
 export function drawOrderCards(ctx, state, day) {
   const x = 998, y = 96, w = 254, row = 49;
   state.orders.filter(order => !order.expired).slice(0, 3).forEach((order, index) => {
     const yy = y + index * row;
-    ctx.fillStyle = '#fff4d8'; ctx.strokeStyle = '#3b2a1f'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.roundRect(x, yy, w, 44, 9); ctx.fill(); ctx.stroke();
+    drawPaperCard(ctx, x, yy, w, 44, 9);
     ctx.fillStyle = ['#d58f6e', '#e1c17c', '#9cbb83'][index];
     ctx.beginPath(); ctx.arc(x + 22, yy + 21, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#3b2a1f'; ctx.beginPath(); ctx.arc(x + 18, yy + 20, 1.5, 0, 7); ctx.fill();

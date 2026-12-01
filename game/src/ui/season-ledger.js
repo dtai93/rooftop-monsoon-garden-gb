@@ -1,5 +1,6 @@
 // Present crop sales, order outcomes and the weather record for the finished season.
 import { CROPS, CROP_ORDER } from '../garden/crop-catalog.js';
+import { drawPaperCard } from './paper-card.js';
 
 const PRICES = [6000, 8000, 12000, 10000, 20000, 20000];
 const COLORS = ['#62a950', '#9970a2', '#d94a36', '#e87540', '#7b9b45', '#e0b743'];
@@ -23,8 +24,7 @@ export function drawSeasonLedger(ctx, beds, { harvests = {}, orders, weatherPlan
   const lost = beds.filter(bed => bed.dead).length;
   const best = beds.reduce((top, bed) => bed.fertility > top.fertility ? bed : top, beds[0]);
   const grade = total >= 180000 ? 'GOLD BOWL' : total >= 80000 ? 'SILVER BOWL' : 'BRONZE BOWL';
-  ctx.fillStyle = '#fff4d8'; ctx.strokeStyle = '#3b2a1f'; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.roundRect(x, y, w, h, 14); ctx.fill(); ctx.stroke();
+  drawPaperCard(ctx, x, y, w, h, 14);
   ctx.fillStyle = '#3b2a1f'; ctx.font = '700 19px "Trebuchet MS", "Segoe UI", Arial, sans-serif';
   ctx.fillText('SEASON LEDGER', x + 15, y + 30);
   ctx.font = '700 12px "Trebuchet MS", "Segoe UI", Arial, sans-serif';

@@ -1,11 +1,11 @@
 // Compare all six seed schedules with the current day and full-moon sale.
 import { CROPS, CROP_ORDER } from '../garden/crop-catalog.js';
 import { marketWindowForCrop } from '../garden/market-days.js';
+import { drawPaperCard } from './paper-card.js';
 
 export function drawSeedCatalog(ctx, day, selectedSeed = -1) {
   const x = 1000, y = 201, width = 258;
-  ctx.fillStyle = '#fff4d8'; ctx.strokeStyle = '#3b2a1f'; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.roundRect(x, y, width, 460, 14); ctx.fill(); ctx.stroke();
+  drawPaperCard(ctx, x, y, width, 460, 14);
   ctx.fillStyle = '#3b2a1f'; ctx.font = '700 20px "Trebuchet MS", "Segoe UI", Arial, sans-serif';
   ctx.fillText('PLANT-NOW PLAN', x + 15, y + 30);
   ctx.font = '700 13px "Trebuchet MS", "Segoe UI", Arial, sans-serif'; ctx.fillText('READY DAY  ·  MARKET WINDOWS', x + 15, y + 51);
