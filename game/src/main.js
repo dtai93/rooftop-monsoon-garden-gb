@@ -15,7 +15,8 @@ import { stageShot } from './shots/shot-scenes.js';
 import { drawBedOverlay } from './ui/bed-overlay.js';
 import { drawSeedCatalog } from './ui/seed-catalog-gantt.js';
 import { drawSeasonLedger } from './ui/season-ledger.js';
-import { drawDownpour } from './render/weather-fx.js';
+import { drawDownpour, drawHeatWave, drawStormDamage } from './render/weather-fx.js';
+import { addAshRing, spawnSnails } from './garden/pests-snails.js';
 import { drawOrderCard } from './ui/order-cards.js';
 import { matureCompost, applyCompost } from './garden/compost-bucket.js';
 import { createWeatherForecast, weatherForDay, forecastWindow, weatherLabel } from './garden/weather-forecast.js';
@@ -50,6 +51,12 @@ function rounded(x,y,w,h,r,fill,stroke=ink) {
 function endDay(weather) {
   const todayWeather = weatherForDay(weatherPlan, cycle.day);
   if (finishDay(cycle, beds, weather ?? todayWeather)) {
+    const settledWeather = weather ?? todayWeather;
+    spawnSnails(beds, cycle.day - 1, settledWeather);
+    if (settledWeather === 'downpour' && (cycle.day - 1) % 7 === 4) {
+      const trellis = beds.find(item => item.kind === 'timber');
+      if (trellis) trellis.trellisDamaged = true;
+    }
     if ((weather ?? todayWeather) === 'downpour') addRainToBarrel(toolState, 22);
     matureCompost(toolState.compost);
   }
@@ -70,6 +77,11 @@ function bed(i) {
     const px=x+35+n*34, stage=(beds[i].growthStage+n%3)%5;
     drawCrop(ctx,beds[i].crop,stage,px,y+70,.74,beds[i].dead || beds[i].moisture < 15);
   }
+  if (beds[i].ashRing) {
+    ctx.strokeStyle='#d5c18b';ctx.lineWidth=4;ctx.setLineDash([5,4]);
+    ctx.beginPath();ctx.ellipse(x+107,y+51,80,28,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+    label('ASH RING',x+71,y+49,10,'#fff0c8');
+  }
   rounded(x+14,y+78,78,20,6,'#fff5dc');label(`BED ${i+1}`,x+20,y+94,12);
   if (selectedBed === id) { ctx.strokeStyle='#f6d35d';ctx.lineWidth=5;ctx.strokeRect(x-4,y-4,223,108); }
 }
@@ -84,7 +96,7 @@ function draw() {
   ctx.fillStyle='#594637';ctx.fillRect(0,259,W,15);ctx.fillRect(0,243,12,40);ctx.fillRect(W-12,243,12,40);
   for(let i=0;i<9;i++)bed(i);
   if (soilOverlay || sceneFlags.soil) drawBedOverlay(ctx,beds);
-  if (sceneFlags.storm) {
+  if (sceneFlags.storm || weatherForDay(weatherPlan, cycle.day) === 'downpour') {
     drawDownpour(ctx);
     for (const x of [605, 645]) {
       ctx.fillStyle='#d9b46b';ctx.beginPath();ctx.ellipse(x,330,13,6,0,0,Math.PI*2);ctx.fill();
@@ -93,6 +105,8 @@ function draw() {
       ctx.beginPath();ctx.arc(x,325,3,0,Math.PI*1.6);ctx.stroke();
     }
   }
+  if (weatherForDay(weatherPlan, cycle.day) === 'heat') drawHeatWave(ctx);
+  drawStormDamage(ctx,beds);
   rounded(55,330,125,155,25,'#4e9db0');label('RAIN',78,390,21);label('BARREL',70,417,19);label(`${toolState.barrel} L`,83,461,25);
   rounded(55,493,137,40,9,'#b7794d');label(`COMPOST ${toolState.compost.ready}`,64,520,14,cream);
   drawGardener(ctx,gardener);
@@ -166,6 +180,7 @@ function step() {
     }
     if (key === 'b') refillCan(toolState);
     if (key === 'n') endDay();
+    if (key === 'a') toolState.message = addAshRing(beds[selectedBed]) ? 'ASH RING · SNAILS KEPT OUT' : 'ASH RING ALREADY SET';
     if (key === 'f') fastForward = !fastForward;
     if (key === 'v') soilOverlay = !soilOverlay;
   }

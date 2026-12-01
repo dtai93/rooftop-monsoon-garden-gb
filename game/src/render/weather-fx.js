@@ -13,3 +13,32 @@ export function drawDownpour(ctx) {
   }
   ctx.restore();
 }
+
+export function drawHeatWave(ctx) {
+  ctx.save();
+  ctx.strokeStyle = 'rgba(217,150,65,.4)';
+  ctx.lineWidth = 5;
+  for (let x = 170; x < 1180; x += 125) {
+    ctx.beginPath();
+    ctx.moveTo(x, 284);
+    ctx.quadraticCurveTo(x + 24, 266, x, 246);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+export function drawStormDamage(ctx, beds) {
+  const trellis = beds.find(bed => bed.kind === 'timber');
+  if (!trellis || !trellis.trellisDamaged) return;
+  ctx.save();
+  ctx.strokeStyle = '#5c432e';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(trellis.x + 45, trellis.y + 14);
+  ctx.lineTo(trellis.x + 177, trellis.y - 20);
+  ctx.stroke();
+  ctx.fillStyle = '#fff4d8';
+  ctx.font = '700 13px "Trebuchet MS", "Segoe UI", Arial, sans-serif';
+  ctx.fillText('TRELLIS KNOCKED · REPAIR BAMBOO', trellis.x + 8, trellis.y - 25);
+  ctx.restore();
+}
