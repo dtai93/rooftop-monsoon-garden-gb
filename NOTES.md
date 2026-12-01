@@ -14,3 +14,12 @@ Phase 2: water, soil, season plan, and companion growth.
 - Added crop-specific planting timelines with eligible market markers, plus the V-key moisture and fertility overlay.
 - Basil links now accelerate neighboring chili and tomato growth; the can cursor shows pours during live pointer movement.
 - Refreshed all four 1280x800 game captures and verified the strict hand-in output and dossier.
+
+Phase 3: events, orders, overnight and full-moon market.
+- Added seeded post-downpour snail spawning, click-to-pick interaction, and protective ash rings.
+- Connected heat waves, shade-net purchases, mulch-aware moisture, and occasional storm trellis damage.
+- Added seven timed neighbour contracts with three active cards, deadline progress, and one-time rewards.
+- Added a blocking overnight report with per-bed growth, water change, pests, ready crops, and forecast.
+- Made the day-28 market calculate crate sales and present a crop ledger, order count, losses, best bed, and weather recap.
+- Added the title menu, daily-seed reload, grow-help panel, and validated local garden snapshots.
+- Refreshed and inspected all four deterministic screenshots; verified packaging emits four images and a dossier.

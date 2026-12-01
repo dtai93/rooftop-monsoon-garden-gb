@@ -29,5 +29,5 @@ export function drawInventory(ctx, state) {
     ctx.fillText(String(state.harvests[CROP_ORDER[index]]), cx + 17, y + 76);
   }
   ctx.font = '700 16px "Trebuchet MS", "Segoe UI", Arial, sans-serif';
-  ctx.fillText(`WATER ${state.water}/6 · COMPOST ${state.compost.ready} READY · 186,000 ₫`, x + 278, y + 96);
+  ctx.fillText(`WATER ${state.water}/6 · COMPOST ${state.compost.ready} READY · ${state.coins.toLocaleString('en-US')} ₫`, x + 278, y + 96);
 }

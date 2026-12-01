@@ -6,7 +6,7 @@ import { spendFertility } from './soil-fertility.js';
 
 export function createToolState() {
   return {
-    tool: 'can', seed: 0, water: 6, barrel: 38, dragCooldown: 0,
+    tool: 'can', seed: 0, water: 6, barrel: 38, coins: 186000, dragCooldown: 0,
     seeds: [4, 3, 2, 2, 2, 2],
     harvests: { 'rau-muong': 0, 'hung-que': 2, ot: 4, 'ca-chua': 1, muop: 0, 'cuc-vang': 0 },
     mulch: 3, message: 'CAN READY · 6 POURS',
@@ -68,4 +68,12 @@ export function useTool(state, bed) {
 
 export function refillCan(state) {
   return refillFromBarrel(state);
+}
+
+export function buyShadeNet(state, bed) {
+  if (!bed || bed.shadeNet) return state.message = 'SHADE NET ALREADY FITTED';
+  if (state.coins < 8000) return state.message = 'SHADE NET COSTS 8,000 DONG';
+  state.coins -= 8000;
+  bed.shadeNet = true;
+  return state.message = `SHADE NET · BED ${bed.id + 1}`;
 }

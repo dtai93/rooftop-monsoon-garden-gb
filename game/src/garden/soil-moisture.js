@@ -5,7 +5,7 @@ const RAINFALL = { sun: 0, cloud: 0, heat: 0, downpour: 45 };
 export function settleMoisture(beds, weather = 'sun') {
   let lost = 0;
   for (const bed of beds) {
-    let evaporation = weather === 'heat' ? 40 : (EVAPORATION[bed.kind] ?? 25);
+    let evaporation = weather === 'heat' ? (bed.shadeNet ? 20 : 40) : (EVAPORATION[bed.kind] ?? 25);
     if (bed.mulched) evaporation = Math.ceil(evaporation / 2);
     const rain = RAINFALL[weather] ?? 0;
     const before = bed.moisture;

@@ -1,5 +1,5 @@
 // Stage repeatable screenshot scenes through the game's normal tool and input queues.
-export function stageShot(name, { cycle, beds, input, step, gardener, toolState }) {
+export function stageShot(name, { cycle, beds, input, step, gardener, toolState, neighbourOrders }) {
   const stages = name === 'plan' ? [1, 2, 1, 1, 2, 1, 2, 1, 2] :
     name === 'storm' ? [2, 3, 4, 4, 4, 3, 4, 2, 4] :
     [1, 2, 4, 3, 3, 2, 4, 1, 3];
@@ -20,6 +20,7 @@ export function stageShot(name, { cycle, beds, input, step, gardener, toolState 
     cycle.day = 18;
     for (const bed of beds) bed.moisture = Math.min(100, bed.moisture + 34);
     beds[1].snails = 3;
+    beds[2].shadeNet = true;
     toolState.tool = 'basket';
     input.queuePointer(beds[1].x + 90, beds[1].y + 50);
     step();
@@ -34,11 +35,13 @@ export function stageShot(name, { cycle, beds, input, step, gardener, toolState 
     beds[2].crop = 'muop';
     toolState.harvests.muop = 3;
     toolState.harvests['cuc-vang'] = 4;
+    neighbourOrders.filled = 5;
     gardener.x = gardener.targetX = 950;
     gardener.y = gardener.targetY = 640;
     return { market: true };
   }
   cycle.day = 17;
+  neighbourOrders.orders[0].progress = 4;
   beds[8].growthStage = 4;
   beds[2].moisture = 34;
   input.queueKey('e');
