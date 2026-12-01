@@ -23,6 +23,7 @@ import { addRainToBarrel } from './garden/rain-barrel.js';
 import { marketForDay, nextMarketDay } from './garden/market-days.js';
 import { CROPS } from './garden/crop-catalog.js';
 import { companionPairs } from './garden/companion-planting.js';
+import { drawCanCursor } from './render/can-cursor.js';
 const canvas = document.querySelector('#garden');
 const viewport = setupCanvas(canvas);
 const ctx = viewport.context;
@@ -149,6 +150,7 @@ function draw() {
     rounded(26,505,190,55,10,cream);label(`${toolState.tool.toUpperCase()} · ${toolState.message}`,36,538,13,green);
     drawOrderCard(ctx,sceneFlags.storm);
   }
+  drawCanCursor(ctx,input.pointer(),toolState.water,W,H);
 }
 function step() {
   elapsed += STEP;

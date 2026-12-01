@@ -6,3 +6,11 @@ Phase 1: the rooftop boots and core garden are in place.
 - Keyboard and pointer tools support watering, planting, mulching, and harvesting.
 - The season calendar, seed inventory, harvest crate, and four deterministic scenes are visible.
 - Next: deepen season/weather/order systems, audio, ledger behavior, and scene polish.
+
+Phase 2: water, soil, season plan, and companion growth.
+- Split overnight moisture settlement into a container-aware soil system; foam drains fastest, clay retains most, and mulch halves loss.
+- Added rain-fed barrel storage, six-pour refills, harvest fertility loss, and three-day compost maturation.
+- Added a seeded 28-day weather plan with a three-day forecast, daily calendar markers, and weekly/full-moon market demand.
+- Added crop-specific planting timelines with eligible market markers, plus the V-key moisture and fertility overlay.
+- Basil links now accelerate neighboring chili and tomato growth; the can cursor shows pours during live pointer movement.
+- Refreshed all four 1280x800 game captures and verified the strict hand-in output and dossier.
