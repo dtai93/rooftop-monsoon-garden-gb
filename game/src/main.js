@@ -53,7 +53,7 @@ function bed(i) {
   ctx.fillStyle='#563d2d'; ctx.fillRect(x+19,y+18,177,61);
   for(let n=0;n<5;n++){
     const px=x+35+n*34, stage=(beds[i].growthStage+n%3)%5;
-    drawCrop(ctx,beds[i].crop,stage,px,y+70,.62,beds[i].dead || beds[i].moisture < 15);
+    drawCrop(ctx,beds[i].crop,stage,px,y+70,.74,beds[i].dead || beds[i].moisture < 15);
   }
   rounded(x+14,y+78,78,20,6,'#fff5dc');label(`BED ${i+1}`,x+20,y+94,12);
   if (selectedBed === id) { ctx.strokeStyle='#f6d35d';ctx.lineWidth=5;ctx.strokeRect(x-4,y-4,223,108); }
