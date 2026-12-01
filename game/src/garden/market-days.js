@@ -13,3 +13,13 @@ export function marketForDay(day) {
 export function nextMarketDay(day) {
   return Object.keys(MARKET_DAYS).map(Number).find(date => date >= day) ?? null;
 }
+
+export function marketWindowForCrop(crop, day) {
+  for (const date of Object.keys(MARKET_DAYS).map(Number)) {
+    const market = MARKET_DAYS[date];
+    if (date < day || !market.wanted.includes(crop)) continue;
+    const multiplier = market.multipliers ? market.multipliers[crop] : market.multiplier;
+    return { day: date, multiplier };
+  }
+  return null;
+}

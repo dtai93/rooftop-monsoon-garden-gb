@@ -22,6 +22,7 @@ import { createWeatherForecast, weatherForDay, forecastWindow, weatherLabel } fr
 import { addRainToBarrel } from './garden/rain-barrel.js';
 import { marketForDay, nextMarketDay } from './garden/market-days.js';
 import { CROPS } from './garden/crop-catalog.js';
+import { companionPairs } from './garden/companion-planting.js';
 const canvas = document.querySelector('#garden');
 const viewport = setupCanvas(canvas);
 const ctx = viewport.context;
@@ -107,7 +108,7 @@ function draw() {
   drawCalendar(ctx,cycle.day,weatherPlan);
   drawInventory(ctx,toolState);
   if (sceneFlags.plan) {
-    drawSeedCatalog(ctx,cycle.day);
+    drawSeedCatalog(ctx,cycle.day,toolState.seed);
     rounded(248,329,176,32,8,cream);label('GOLD SEED · READY D22',257,351,13,green);
   }
   if (sceneFlags.storm) {
@@ -137,8 +138,12 @@ function draw() {
     rounded(827,602,202,42,11,'#fff1c8');
     label(`MOISTURE ${selected.lastMoisture ?? selected.moisture} → ${selected.moisture}`,838,630,17,green);
     label('+4 CHILI',850,669,20,'#bb3f2e');
-    ctx.strokeStyle='#6b9b58';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(701,331);ctx.lineTo(768,331);ctx.stroke();
-    label('+1 / DAY',699,323,14,green);
+    for (const [basil, crop] of companionPairs(beds)) {
+      const y = basil.y + 52;
+      ctx.strokeStyle='#6b9b58';ctx.lineWidth=3;ctx.beginPath();
+      ctx.moveTo(basil.x + 215, y);ctx.lineTo(crop.x, y);ctx.stroke();
+      label('+1 / DAY',basil.x + 166,y - 8,14,green);
+    }
   }
   if (!sceneFlags.market) {
     rounded(26,505,190,55,10,cream);label(`${toolState.tool.toUpperCase()} · ${toolState.message}`,36,538,13,green);
