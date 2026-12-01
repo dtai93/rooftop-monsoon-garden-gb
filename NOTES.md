@@ -70,3 +70,11 @@ Phase 5 complete: final screenshot pass.
 - Kept day-28 moon and weather markers distinct in the calendar.
 - Captured four real 1280x800 JPEG renders, all below 256 KiB and byte-stable on recapture.
 - Verified main.ts packages dossier.json, game/index.html, and exactly four screenshots.
+
+Phase 6: final review.
+- Extracted scene composition into render/game-scene.js; all source files are under 300 lines and reachable from the boot module.
+- Parsed all 43 JavaScript modules and confirmed each has its one-line purpose header.
+- Re-rendered and visually checked all four 1280x800 screenshots, plus the live title screen, without browser errors.
+- Completed a keyboard-and-pointer browser route through harvest, planting, watering, refill, overnight growth, and neighbour-order progress.
+- Ran main.ts twice into out/ and confirmed the dossier bytes were identical, with the expected game and four screenshots.
+- Confirmed vendor/makefun-game.ts and .makefun/owner.json remain unchanged.

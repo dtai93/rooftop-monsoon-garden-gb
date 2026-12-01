@@ -4,41 +4,26 @@ import { createInput } from './core/input.js';
 import { createRandom } from './core/random.js';
 import { setupCanvas } from './render/canvas-setup.js';
 import { createBeds, selectBedAt } from './garden/beds.js';
-import { drawBed } from './render/bed-sprites.js';
 import { advanceClock, createDayCycle, finishDay } from './garden/day-cycle.js';
 import { createToolState, chooseTool, refillCan, useTool, buyShadeNet } from './garden/tools.js';
 import { createGardener, updateGardener, walkToBed } from './garden/gardener-lan.js';
-import { drawGardener } from './render/gardener-sprite.js';
-import { drawCalendar } from './ui/calendar-strip.js';
-import { drawInventory } from './ui/inventory-bar.js';
 import { stageShot } from './shots/shot-scenes.js';
-import { drawBedOverlay } from './ui/bed-overlay.js';
-import { drawSeedCatalog } from './ui/seed-catalog-gantt.js';
-import { calculateSeasonSales, drawSeasonLedger } from './ui/season-ledger.js';
-import { drawDownpour, drawHeatWave, drawStormDamage } from './render/weather-fx.js';
 import { addAshRing, spawnSnails } from './garden/pests-snails.js';
-import { drawOrderCards } from './ui/order-cards.js';
 import { createNeighbourOrders, updateNeighbourOrders } from './garden/neighbour-orders.js';
-import { drawOvernightCard } from './ui/overnight-card.js';
-import { drawTitleScreen, titleActionAt } from './ui/title-screen.js';
+import { calculateSeasonSales } from './ui/season-ledger.js';
+import { titleActionAt } from './ui/title-screen.js';
 import { createGameState } from './garden/game-state.js';
 import { loadSeason, saveSeason } from './core/save-season.js';
 import { matureCompost, applyCompost } from './garden/compost-bucket.js';
-import { createWeatherForecast, weatherForDay, forecastWindow, weatherLabel } from './garden/weather-forecast.js';
+import { createWeatherForecast, weatherForDay } from './garden/weather-forecast.js';
 import { addRainToBarrel } from './garden/rain-barrel.js';
-import { marketForDay, nextMarketDay } from './garden/market-days.js';
 import { CROPS } from './garden/crop-catalog.js';
-import { companionPairs } from './garden/companion-planting.js';
-import { drawCanCursor } from './render/can-cursor.js';
-import { drawSkyline } from './render/skyline-backdrop.js';
-import { drawRooftop } from './render/rooftop-scene.js';
-import { drawParticles } from './render/particles.js';
 import { createSynth } from './audio/synth.js';
+import { drawGameScene } from './render/game-scene.js';
 const canvas = document.querySelector('#garden');
 const viewport = setupCanvas(canvas);
 const ctx = viewport.context;
 const W = WIDTH, H = HEIGHT;
-const ink = '#3b2a1f', cream = '#fff4d8', green = '#47784b';
 const params = new URLSearchParams(location.search);
 const parsedSeed = Number.parseInt(params.get('seed') ?? '7', 10);
 const storedGame = loadSeason();
@@ -86,10 +71,6 @@ function restoreSavedGarden() {
   seasonEnded = saved.seasonEnded;
   selectedBed = Number.isInteger(saved.selectedBed) ? saved.selectedBed : 4;
 }
-function rounded(x,y,w,h,r,fill,stroke=ink) {
-  ctx.beginPath(); ctx.roundRect(x,y,w,h,r); ctx.fillStyle=fill; ctx.fill();
-  ctx.lineWidth=3; ctx.strokeStyle=stroke; ctx.stroke();
-}
 function endDay(weather) {
   if (cycle.day === 28 && !shotName) {
     seasonEnded = true;
@@ -133,13 +114,6 @@ function endDay(weather) {
     if (!shotName) persistSeason();
   }
 }
-function label(text,x,y,size=20,color=ink,weight=700) {
-  ctx.fillStyle=color; ctx.font=`${weight} ${size}px "Trebuchet MS", "Segoe UI", Arial, sans-serif`; ctx.fillText(text,x,y);
-}
-function leaf(x,y,s,color) {
-  ctx.fillStyle=color; ctx.strokeStyle=ink; ctx.lineWidth=2;
-  ctx.beginPath(); ctx.ellipse(x,y,s,s*.48,-.5,0,Math.PI*2); ctx.fill(); ctx.stroke();
-}
 let selectedBed = 4;
 function applySelectedTool(target) {
   const result = useTool(toolState, target);
@@ -151,79 +125,11 @@ function applySelectedTool(target) {
   }
 }
 function draw() {
-  const marketScene = sceneFlags.market || seasonEnded;
-  const sceneWeather = sceneFlags.storm ? 'downpour' : weatherForDay(weatherPlan, cycle.day);
-  drawSkyline(ctx, marketScene ? 'night' : sceneWeather === 'downpour' ? 'storm' : 'day');
-  drawRooftop(ctx, sceneWeather, cycle.hour);
-  for (let i = 0; i < beds.length; i++) drawBed(ctx, beds[i], i, selectedBed === i, breeze);
-  if (soilOverlay || sceneFlags.soil) drawBedOverlay(ctx,beds);
-  if (!marketScene && (sceneFlags.storm || weatherForDay(weatherPlan, cycle.day) === 'downpour')) {
-    drawDownpour(ctx);
-  }
-  if (!marketScene && weatherForDay(weatherPlan, cycle.day) === 'heat') drawHeatWave(ctx);
-  drawStormDamage(ctx,beds);
-  rounded(55,330,125,155,25,'#4e9db0');label('RAIN',78,390,21);label('BARREL',70,417,19);label(`${toolState.barrel} L`,83,461,25);
-  if (sceneFlags.plan || marketScene) {
-    rounded(26,493,112,40,9,'#b7794d');label(`COMPOST ${toolState.compost.ready}`,31,519,12,cream);
-  }
-  drawGardener(ctx, gardener, { storm: sceneFlags.storm });
-  drawParticles(ctx, { scene: sceneFlags, gardener, bed: beds[selectedBed], time: elapsed });
-  rounded(26,18,267,59,15,cream);label('ROOFTOP MONSOON',43,56,25);
-  rounded(307,15,947,72,14,cream);label(`RAINY SEASON · DAY ${cycle.day} / 28`,326,44,21);label(`D${cycle.day} TODAY`,335,73,18,'#c84c35');
-  const upcoming = forecastWindow(weatherPlan, cycle.day, 3);
-  const forecast = sceneFlags.storm ? 'D18 DOWNPOUR · BARREL +22 L' :
-    upcoming.map(item => `D${item.day} ${weatherLabel(item.weather)}`).join(' · ');
-  label(forecast,835,76,15,'#395f78');
-  drawCalendar(ctx,cycle.day,weatherPlan);
-  drawInventory(ctx,toolState);
-  if (sceneFlags.plan) {
-    drawSeedCatalog(ctx,cycle.day,toolState.seed);
-    rounded(248,329,176,32,8,cream);label('GOLD SEED · READY D22',257,351,13,green);
-  }
-  if (sceneFlags.storm) {
-    rounded(278,358,164,29,7,'#f8d7c5');label('TOMATO · SPLIT RISK',284,378,13,'#b5392e');
-    rounded(534,342,132,27,7,cream);label('2 SNAILS · BASIL',540,361,12,'#805725');
-  }
-  if (marketScene) {
-    ctx.fillStyle='#f0d477';ctx.beginPath();ctx.arc(1110,145,43,0,Math.PI*2);ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=3;ctx.stroke();
-    ctx.fillStyle='#e3c15f';
-    ctx.beginPath();ctx.arc(1098,133,5,0,Math.PI*2);ctx.arc(1124,154,7,0,Math.PI*2);ctx.fill();
-    rounded(1010,165,199,26,8,cream);label('FULL MOON · DAY 28',1021,184,13,'#755c2d');
-    rounded(27,100,226,137,12,'#e1aa65');label('FULL-MOON MARKET',39,133,17);
-    label(`SELL CRATES · ${calculateSeasonSales(toolState.harvests).toLocaleString('en-US')} ₫`,39,166,14,ink);
-    label('LUFFA x3 · GOLD x4',39,198,15,ink);
-    drawSeasonLedger(ctx,beds,{harvests:toolState.harvests,orders:neighbourOrders,weatherPlan});
-  }
-  const marketDay = nextMarketDay(cycle.day);
-  const market = marketDay ? marketForDay(marketDay) : null;
-  if (market && !sceneFlags.market) {
-    const offers = market.wanted.map(id => {
-      const multiplier = market.multipliers ? market.multipliers[id] : market.multiplier;
-      return `${CROPS[id].name.toUpperCase()} x${multiplier}`;
-    }).join(' · ');
-    rounded(308,210,584,28,8,cream);
-    label(`${marketDay === cycle.day ? 'TODAY' : `D${marketDay}`} MARKET WANTS · ${offers}`,319,229,13,green);
-  }
-  if (sceneFlags.cover || !shotName) {
-    const selected = beds[selectedBed];
-    rounded(827,602,202,42,11,'#fff1c8');
-    label(`MOISTURE ${selected.lastMoisture ?? selected.moisture} → ${selected.moisture}`,838,630,17,green);
-    for (const [basil, crop] of companionPairs(beds)) {
-      const y = basil.y + 52;
-      ctx.strokeStyle='#6b9b58';ctx.lineWidth=3;ctx.beginPath();
-      ctx.moveTo(basil.x + 215, y);ctx.lineTo(crop.x, y);ctx.stroke();
-      label('+1 / DAY',basil.x + 166,y - 8,14,green);
-    }
-  }
-  if (!marketScene) {
-    if (!sceneFlags.plan) {
-      rounded(26,505,190,55,10,cream);label(`${toolState.tool.toUpperCase()} · ${toolState.message}`,36,538,13,green);
-      drawOrderCards(ctx,neighbourOrders,cycle.day);
-    }
-  }
-  drawCanCursor(ctx,input.pointer(),toolState.water,W,H);
-  if (overnightReport) drawOvernightCard(ctx,overnightReport);
-  if (showTitle) drawTitleScreen(ctx,gameState.seed,helpOpen,Boolean(gameState.snapshot));
+  drawGameScene(ctx, {
+    beds, selectedBed, breeze, sceneFlags, soilOverlay, cycle, weatherPlan,
+    gardener, elapsed, toolState, input, width: W, height: H, overnightReport,
+    showTitle, gameState, helpOpen, neighbourOrders, seasonEnded, shotName,
+  });
 }
 function step() {
   if (showTitle) {
