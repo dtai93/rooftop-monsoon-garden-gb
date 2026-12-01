@@ -34,3 +34,39 @@ Phase 4: rooftop art, garden feel, HUD and audio.
 - Unified HUD paper plates with bamboo trim and clarified active-tool and harvest inventory cues.
 - Added lazy WebAudio cues for garden actions, weather, day-end and market rewards, with M to mute.
 - Refreshed and inspected all four 1280x800 scenes; local packaging emits four JPEGs under 256 KiB and a dossier.
+
+Phase 5, screenshot pass 1:
+- Cover: strong readable beds, but Co Lan overlaps the upper-right chili bed and crop/harvest pop.
+- Plan: catalog Gantt and soil overlays read, but the gardener crowds bed 9 and its measurements.
+- Storm: rain and snail event read, but the basket tool hides the required can cue and barrel gain label.
+- Market: ledger and crop mix read, but Co Lan overlaps bed 9 and the full-moon sale needs more prominence.
+
+Phase 5, screenshot pass 2:
+- Cover: Co Lan and the watering arc are now clear, while beds and the harvest/inventory stay visible.
+- Plan: the catalog and soil bars read, but Co Lan still intersects bed 7 and the tool-status plate.
+- Storm: the can is obvious and the downpour, +22 L, tomato risk, and snail pickup all read.
+- Market: the moon and ledger are clear without stray rain, but the left sale card masks Co Lan.
+
+Phase 5, screenshot pass 3:
+- Cover: the center bed grid, harvest pop, watering arc, Co Lan, and both inventory rows hold together.
+- Plan: Co Lan clears bed 7 and all crop Gantt rows and soil readings stay in view.
+- Storm: the wet beds, blue can, barrel gain, snail pickup, and split-risk notice are clear.
+- Market: Co Lan and the relocated sale card are visible; the D28 moon text still collides with its weather code.
+
+Phase 5, final screenshot review:
+- Cover: all required state reads together; the D28 moon tile now keeps its weather mark separate.
+- Plan: the catalog and soil overlay read cleanly, but the compost plate touches Co Lan's hat.
+- Storm: the can, rain, water reserve, mixed beds, and snail event remain legible.
+- Market: the ledger and moon sale are clear, but the compost plate still touches Co Lan's hat.
+
+Phase 5, final layout review:
+- Cover: required HUD and garden remain clear; the compost plate edge is redundant beside the tool-status card.
+- Plan: compost state and Co Lan are separately labelled with no overlap.
+- Storm: the can, barrel gain, crop warning, and mixed stages read, but a compost edge peeks behind the status card.
+- Market: the compact compost label clears Co Lan and the full-moon sale/ledger remain prominent.
+
+Phase 5 complete: final screenshot pass.
+- Reframed Co Lan and removed overlapping status/compost plates while preserving the garden focus.
+- Kept day-28 moon and weather markers distinct in the calendar.
+- Captured four real 1280x800 JPEG renders, all below 256 KiB and byte-stable on recapture.
+- Verified main.ts packages dossier.json, game/index.html, and exactly four screenshots.

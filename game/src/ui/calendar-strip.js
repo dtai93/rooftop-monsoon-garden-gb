@@ -14,7 +14,9 @@ export function drawCalendar(ctx, day, weatherDays = []) {
     ctx.beginPath(); ctx.roundRect(tx, ty, cellW, cellH, 5); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#3b2a1f';     const weather = weatherDays[index - 1] ?? 'cloud';
     const mark = ({ sun: 'S', cloud: 'C', downpour: 'R', heat: 'H' })[weather];
+    if (index === 28) ctx.font = '700 12px "Trebuchet MS", "Segoe UI", Arial, sans-serif';
     ctx.fillText(index === 28 ? '28 MOON' : `${index}${market ? ' MKT' : ''}`, tx + 5, ty + 15);
+    if (index === 28) ctx.font = '700 15px "Trebuchet MS", "Segoe UI", Arial, sans-serif';
     ctx.fillStyle = weather === 'downpour' ? '#368aa1' : weather === 'heat' ? '#cf593c' : '#718651';
     ctx.fillText(mark, tx + 62, ty + 15);
   }

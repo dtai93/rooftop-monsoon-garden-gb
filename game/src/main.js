@@ -157,13 +157,15 @@ function draw() {
   drawRooftop(ctx, sceneWeather, cycle.hour);
   for (let i = 0; i < beds.length; i++) drawBed(ctx, beds[i], i, selectedBed === i, breeze);
   if (soilOverlay || sceneFlags.soil) drawBedOverlay(ctx,beds);
-  if (sceneFlags.storm || weatherForDay(weatherPlan, cycle.day) === 'downpour') {
+  if (!marketScene && (sceneFlags.storm || weatherForDay(weatherPlan, cycle.day) === 'downpour')) {
     drawDownpour(ctx);
   }
-  if (weatherForDay(weatherPlan, cycle.day) === 'heat') drawHeatWave(ctx);
+  if (!marketScene && weatherForDay(weatherPlan, cycle.day) === 'heat') drawHeatWave(ctx);
   drawStormDamage(ctx,beds);
   rounded(55,330,125,155,25,'#4e9db0');label('RAIN',78,390,21);label('BARREL',70,417,19);label(`${toolState.barrel} L`,83,461,25);
-  rounded(55,493,137,40,9,'#b7794d');label(`COMPOST ${toolState.compost.ready}`,64,520,14,cream);
+  if (sceneFlags.plan || marketScene) {
+    rounded(26,493,112,40,9,'#b7794d');label(`COMPOST ${toolState.compost.ready}`,31,519,12,cream);
+  }
   drawGardener(ctx, gardener, { storm: sceneFlags.storm });
   drawParticles(ctx, { scene: sceneFlags, gardener, bed: beds[selectedBed], time: elapsed });
   rounded(26,18,267,59,15,cream);label('ROOFTOP MONSOON',43,56,25);
@@ -184,9 +186,12 @@ function draw() {
   }
   if (marketScene) {
     ctx.fillStyle='#f0d477';ctx.beginPath();ctx.arc(1110,145,43,0,Math.PI*2);ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=3;ctx.stroke();
-    rounded(27,515,226,137,12,'#e1aa65');label('FULL-MOON MARKET',39,548,17);
-    label(`SELL CRATES · ${calculateSeasonSales(toolState.harvests).toLocaleString('en-US')} ₫`,39,581,14,ink);
-    label('LUFFA x3 · GOLD x4',39,613,15,ink);
+    ctx.fillStyle='#e3c15f';
+    ctx.beginPath();ctx.arc(1098,133,5,0,Math.PI*2);ctx.arc(1124,154,7,0,Math.PI*2);ctx.fill();
+    rounded(1010,165,199,26,8,cream);label('FULL MOON · DAY 28',1021,184,13,'#755c2d');
+    rounded(27,100,226,137,12,'#e1aa65');label('FULL-MOON MARKET',39,133,17);
+    label(`SELL CRATES · ${calculateSeasonSales(toolState.harvests).toLocaleString('en-US')} ₫`,39,166,14,ink);
+    label('LUFFA x3 · GOLD x4',39,198,15,ink);
     drawSeasonLedger(ctx,beds,{harvests:toolState.harvests,orders:neighbourOrders,weatherPlan});
   }
   const marketDay = nextMarketDay(cycle.day);
@@ -211,8 +216,10 @@ function draw() {
     }
   }
   if (!marketScene) {
-    rounded(26,505,190,55,10,cream);label(`${toolState.tool.toUpperCase()} · ${toolState.message}`,36,538,13,green);
-    if (!sceneFlags.plan) drawOrderCards(ctx,neighbourOrders,cycle.day);
+    if (!sceneFlags.plan) {
+      rounded(26,505,190,55,10,cream);label(`${toolState.tool.toUpperCase()} · ${toolState.message}`,36,538,13,green);
+      drawOrderCards(ctx,neighbourOrders,cycle.day);
+    }
   }
   drawCanCursor(ctx,input.pointer(),toolState.water,W,H);
   if (overnightReport) drawOvernightCard(ctx,overnightReport);

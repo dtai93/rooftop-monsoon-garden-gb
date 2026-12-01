@@ -12,8 +12,8 @@ export function stageShot(name, { cycle, beds, input, step, gardener, toolState,
     step();
     input.queuePointer(beds[0].x + 90, beds[0].y + 50);
     step();
-    gardener.x = gardener.targetX = 950;
-    gardener.y = gardener.targetY = 640;
+    gardener.x = gardener.targetX = 180;
+    gardener.y = gardener.targetY = 700;
     return { soil: true, plan: true };
   }
   if (name === 'storm') {
@@ -24,8 +24,9 @@ export function stageShot(name, { cycle, beds, input, step, gardener, toolState,
     toolState.tool = 'basket';
     input.queuePointer(beds[1].x + 90, beds[1].y + 50);
     step();
-    gardener.x = gardener.targetX = 950;
-    gardener.y = gardener.targetY = 640;
+    toolState.tool = 'can';
+    gardener.x = gardener.targetX = 1105;
+    gardener.y = gardener.targetY = 455;
     return { storm: true };
   }
   if (name === 'market') {
@@ -36,8 +37,8 @@ export function stageShot(name, { cycle, beds, input, step, gardener, toolState,
     toolState.harvests.muop = 3;
     toolState.harvests['cuc-vang'] = 4;
     neighbourOrders.filled = 5;
-    gardener.x = gardener.targetX = 950;
-    gardener.y = gardener.targetY = 640;
+    gardener.x = gardener.targetX = 180;
+    gardener.y = gardener.targetY = 700;
     return { market: true };
   }
   cycle.day = 17;
@@ -52,7 +53,7 @@ export function stageShot(name, { cycle, beds, input, step, gardener, toolState,
   step();
   input.queuePointer(beds[2].x + 100, beds[2].y + 50);
   step();
-  gardener.x = gardener.targetX = 995;
-  gardener.y = gardener.targetY = 430;
+  gardener.x = gardener.targetX = 1105;
+  gardener.y = gardener.targetY = 455;
   return { cover: true };
 }
