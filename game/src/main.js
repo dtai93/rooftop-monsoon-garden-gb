@@ -4,7 +4,7 @@ import { createInput } from './core/input.js';
 import { createRandom } from './core/random.js';
 import { setupCanvas } from './render/canvas-setup.js';
 import { createBeds, selectBedAt } from './garden/beds.js';
-import { drawCrop } from './render/crop-sprites.js';
+import { drawBed } from './render/bed-sprites.js';
 import { advanceClock, createDayCycle, finishDay } from './garden/day-cycle.js';
 import { createToolState, chooseTool, refillCan, useTool, buyShadeNet } from './garden/tools.js';
 import { createGardener, updateGardener, walkToBed } from './garden/gardener-lan.js';
@@ -131,48 +131,13 @@ function leaf(x,y,s,color) {
   ctx.fillStyle=color; ctx.strokeStyle=ink; ctx.lineWidth=2;
   ctx.beginPath(); ctx.ellipse(x,y,s,s*.48,-.5,0,Math.PI*2); ctx.fill(); ctx.stroke();
 }
-function bed(i) {
-  const {x,y,kind,id}=beds[i];
-  rounded(x,y,215,100,15,kind==='foam'?'#f8f2df':kind==='clay'?'#bd7252':'#9b6946');
-  rounded(x+12,y+10,191,78,10,'#684b35','#684b35');
-  ctx.fillStyle='#563d2d'; ctx.fillRect(x+19,y+18,177,61);
-  for(let n=0;n<5;n++){
-    const px=x+35+n*34, stage=(beds[i].growthStage+n%3)%5;
-    drawCrop(ctx,beds[i].crop,stage,px,y+70,.74,beds[i].dead || beds[i].moisture < 15);
-  }
-  for (let n=0;n<(beds[i].snails ?? 0);n++) {
-    const sx=x+151+(n%2)*22, sy=y+36+Math.floor(n/2)*15;
-    ctx.fillStyle='#d9b46b';ctx.beginPath();ctx.arc(sx,sy,7,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.stroke();
-    ctx.beginPath();ctx.arc(sx,sy,4,0,Math.PI*1.6);ctx.stroke();
-  }
-  if (beds[i].ashRing) {
-    ctx.strokeStyle='#d5c18b';ctx.lineWidth=4;ctx.setLineDash([5,4]);
-    ctx.beginPath();ctx.ellipse(x+107,y+51,80,28,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
-    label('ASH RING',x+71,y+49,10,'#fff0c8');
-  }
-  if (beds[i].shadeNet) {
-    ctx.strokeStyle='#47784b';ctx.lineWidth=4;
-    ctx.beginPath();ctx.moveTo(x+8,y+8);ctx.lineTo(x+207,y+8);ctx.stroke();
-    ctx.fillStyle='rgba(71,120,75,.22)';ctx.fillRect(x+12,y+12,191,8);
-    label('SHADE NET',x+74,y+21,10,cream);
-  }
-  if (beds[i].shadeNet) {
-    ctx.strokeStyle='#47784b';ctx.lineWidth=4;
-    ctx.beginPath();ctx.moveTo(x+8,y+8);ctx.lineTo(x+207,y+8);ctx.stroke();
-    ctx.fillStyle='rgba(71,120,75,.22)';ctx.fillRect(x+12,y+12,191,8);
-    label('SHADE NET',x+74,y+21,10,cream);
-  }
-  rounded(x+14,y+78,78,20,6,'#fff5dc');label(`BED ${i+1}`,x+20,y+94,12);
-  if (selectedBed === id) { ctx.strokeStyle='#f6d35d';ctx.lineWidth=5;ctx.strokeRect(x-4,y-4,223,108); }
-}
 let selectedBed = 4;
 function draw() {
   const marketScene = sceneFlags.market || seasonEnded;
   const sceneWeather = sceneFlags.storm ? 'downpour' : weatherForDay(weatherPlan, cycle.day);
   drawSkyline(ctx, marketScene ? 'night' : sceneWeather === 'downpour' ? 'storm' : 'day');
   drawRooftop(ctx, sceneWeather, cycle.hour);
-  for(let i=0;i<9;i++)bed(i);
+  for (let i = 0; i < beds.length; i++) drawBed(ctx, beds[i], i, selectedBed === i);
   if (soilOverlay || sceneFlags.soil) drawBedOverlay(ctx,beds);
   if (sceneFlags.storm || weatherForDay(weatherPlan, cycle.day) === 'downpour') {
     drawDownpour(ctx);
