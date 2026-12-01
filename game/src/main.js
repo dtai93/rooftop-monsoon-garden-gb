@@ -33,6 +33,7 @@ import { drawCanCursor } from './render/can-cursor.js';
 import { drawSkyline } from './render/skyline-backdrop.js';
 import { drawRooftop } from './render/rooftop-scene.js';
 import { drawParticles } from './render/particles.js';
+import { createSynth } from './audio/synth.js';
 const canvas = document.querySelector('#garden');
 const viewport = setupCanvas(canvas);
 const ctx = viewport.context;
@@ -45,6 +46,7 @@ let gameState = storedGame && storedGame.seed === parsedSeed ? storedGame : crea
 const random = createRandom(Number.isInteger(parsedSeed) ? parsedSeed : 7);
 const weatherPlan = createWeatherForecast(random);
 const input = createInput(canvas);
+const synth = createSynth();
 const beds = createBeds();
 const toolState = createToolState();
 const neighbourOrders = createNeighbourOrders(toolState.harvests);
@@ -93,6 +95,8 @@ function endDay(weather) {
     seasonEnded = true;
     cycle.ended = true;
     toolState.coins += calculateSeasonSales(toolState.harvests);
+    synth.play('coin');
+    synth.play('bell');
     gameState.season += 1;
     saveSeason(gameState);
     return;
@@ -102,6 +106,10 @@ function endDay(weather) {
   const before = beds.map(item => ({ stage: item.growthStage, moisture: item.moisture, snails: item.snails ?? 0 }));
   if (finishDay(cycle, beds, weather ?? todayWeather)) {
     const settledWeather = weather ?? todayWeather;
+    if (!shotName) {
+      synth.play('bell');
+      if (settledWeather === 'downpour') synth.play('rain');
+    }
     spawnSnails(beds, endingDay, settledWeather);
     if (settledWeather === 'downpour' && endingDay % 7 === 4) {
       const trellis = beds.find(item => item.kind === 'timber');
@@ -133,6 +141,15 @@ function leaf(x,y,s,color) {
   ctx.beginPath(); ctx.ellipse(x,y,s,s*.48,-.5,0,Math.PI*2); ctx.fill(); ctx.stroke();
 }
 let selectedBed = 4;
+function applySelectedTool(target) {
+  const result = useTool(toolState, target);
+  if (!shotName) {
+    if (result.startsWith('WATERED')) synth.play('water');
+    else if (result.startsWith('PLANTED')) synth.play('plant');
+    else if (result.startsWith('+4')) synth.play('harvest');
+    else if (result.startsWith('+1 SNAIL')) synth.play('coin');
+  }
+}
 function draw() {
   const marketScene = sceneFlags.market || seasonEnded;
   const sceneWeather = sceneFlags.storm ? 'downpour' : weatherForDay(weatherPlan, cycle.day);
@@ -255,6 +272,7 @@ function step() {
     if (key === 'h') buyShadeNet(toolState,beds[selectedBed]);
     if (key === 'f') fastForward = !fastForward;
     if (key === 'v') soilOverlay = !soilOverlay;
+    if (key === 'm') toolState.message = synth.toggle() ? 'SOUND MUTED' : 'SOUND ON';
   }
   const presses = input.takePresses();
   if (presses.length) dirty = true;
@@ -264,7 +282,7 @@ function step() {
       selectedBed = target.id;
       walkToBed(gardener, target);
       if (press.button === 0) {
-        useTool(toolState, target);
+        applySelectedTool(target);
         toolState.dragCooldown = .24;
         dirty = true;
       }
@@ -281,12 +299,14 @@ function step() {
     if (target) {
       selectedBed = target.id;
       walkToBed(gardener, target);
-      useTool(toolState, target);
+      applySelectedTool(target);
       toolState.dragCooldown = .24;
       dirty = true;
     }
   }
+  const coinsBeforeOrders = toolState.coins;
   updateNeighbourOrders(neighbourOrders,toolState.harvests,cycle.day,toolState.seeds,toolState);
+  if (!shotName && toolState.coins > coinsBeforeOrders) synth.play('coin');
   if (advanceClock(cycle, STEP)) endDay();
   if (dirty && !shotName) persistSeason();
 }
