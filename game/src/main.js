@@ -75,6 +75,8 @@ function endDay(weather) {
   if (cycle.day === 28 && !shotName) {
     seasonEnded = true;
     cycle.ended = true;
+    gardener.x = gardener.targetX = 180;
+    gardener.y = gardener.targetY = 700;
     toolState.coins += calculateSeasonSales(toolState.harvests);
     synth.play('coin');
     synth.play('bell');

@@ -78,3 +78,5 @@ Phase 6: final review.
 - Completed a keyboard-and-pointer browser route through harvest, planting, watering, refill, overnight growth, and neighbour-order progress.
 - Ran main.ts twice into out/ and confirmed the dossier bytes were identical, with the expected game and four screenshots.
 - Confirmed vendor/makefun-game.ts and .makefun/owner.json remain unchanged.
+- Replayed a complete 28-day season in Chrome; parked Co Lan clear of the ledger at the full-moon ending.
+- Refreshed and re-inspected all four final 1280x800 screenshots after the D28 layout fix.
