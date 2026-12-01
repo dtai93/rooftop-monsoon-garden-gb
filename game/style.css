@@ -1,0 +1,5 @@
+/* Keep the illustrated rooftop full-screen while the canvas manages its own letterbox. */
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #d7e5d9; }
+body { font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif; }
+canvas { width: 100%; height: 100%; display: block; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
