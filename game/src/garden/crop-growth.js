@@ -1,5 +1,6 @@
 // Advance crop development overnight while honoring dry soil, saturation and crop schedules.
 import { CROPS } from './crop-catalog.js';
+import { settleMoisture } from './soil-moisture.js';
 
 export function growCrops(beds) {
   const ready = [];
@@ -20,10 +21,5 @@ export function growCrops(beds) {
 }
 
 export function settleSoil(beds, weather = 'sun') {
-  for (const bed of beds) {
-    let evaporation = weather === 'heat' ? 40 : bed.kind === 'foam' ? 32 : bed.kind === 'clay' ? 18 : 25;
-    if (bed.mulched) evaporation = Math.ceil(evaporation / 2);
-    const rainfall = weather === 'downpour' ? 45 : weather === 'rain' ? 20 : 0;
-    bed.moisture = Math.max(0, Math.min(100, bed.moisture - evaporation + rainfall));
-  }
+  return settleMoisture(beds, weather);
 }

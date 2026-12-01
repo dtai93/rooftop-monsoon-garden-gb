@@ -1,5 +1,6 @@
 // Manage selected gardening tool, seed packets, harvests and finite watering-can charges.
 import { CROPS, CROP_ORDER } from './crop-catalog.js';
+import { refillFromBarrel } from './rain-barrel.js';
 
 export function createToolState() {
   return {
@@ -62,8 +63,5 @@ export function useTool(state, bed) {
 }
 
 export function refillCan(state) {
-  if (state.barrel < 6) return state.message = 'RAIN BARREL NEEDS RAIN';
-  state.barrel -= 6;
-  state.water = 6;
-  return state.message = 'CAN REFILLED · 6 POURS';
+  return refillFromBarrel(state);
 }
