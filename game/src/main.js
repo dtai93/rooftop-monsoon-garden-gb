@@ -1,8 +1,17 @@
-// Draw the first playable Saigon rooftop with beds, a gardener, a watering can and a readable HUD.
+// Boot the deterministic fixed-step rooftop scene and draw its first readable HUD.
+import { HEIGHT, MAX_FRAME, STEP, WIDTH } from './core/config.js';
+import { createInput } from './core/input.js';
+import { createRandom } from './core/random.js';
 const canvas = document.querySelector('#garden');
 const ctx = canvas.getContext('2d');
-const W = 1280, H = 800;
+const W = WIDTH, H = HEIGHT;
 const ink = '#3b2a1f', cream = '#fff4d8', green = '#47784b';
+const params = new URLSearchParams(location.search);
+const parsedSeed = Number.parseInt(params.get('seed') ?? '7', 10);
+const random = createRandom(Number.isInteger(parsedSeed) ? parsedSeed : 7);
+const input = createInput(canvas);
+let day = 17, elapsed = 0, breeze = random(), lastFrame = 0, accumulator = 0;
+let paused = false, previousKeys = new Set();
 function rounded(x,y,w,h,r,fill,stroke=ink) {
   ctx.beginPath(); ctx.roundRect(x,y,w,h,r); ctx.fillStyle=fill; ctx.fill();
   ctx.lineWidth=3; ctx.strokeStyle=stroke; ctx.stroke();
@@ -30,8 +39,6 @@ function bed(i) {
   rounded(x+14,y+78,78,20,6,'#fff5dc');label(`BED ${i+1}`,x+20,y+94,12);
 }
 function draw() {
-  canvas.width=window.devicePixelRatio?Math.round(innerWidth*devicePixelRatio):innerWidth;
-  canvas.height=window.devicePixelRatio?Math.round(innerHeight*devicePixelRatio):innerHeight;
   const scale=Math.min(canvas.width/W,canvas.height/H);ctx.setTransform(scale,0,0,scale,(canvas.width-W*scale)/2,(canvas.height-H*scale)/2);
   ctx.fillStyle='#d9e7df';ctx.fillRect(0,0,W,H);
   ctx.fillStyle='#b9d1c5';ctx.fillRect(0,115,W,165);
@@ -50,14 +57,42 @@ function draw() {
   rounded(945,588,60,37,8,'#5c9b57');ctx.strokeStyle=ink;ctx.lineWidth=5;ctx.beginPath();ctx.arc(1002,606,14,-1.2,1.2);ctx.stroke();
   ctx.strokeStyle='#6ebbd1';ctx.lineWidth=3;for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(929+i*8,612+i*3);ctx.lineTo(899+i*8,670+i*3);ctx.stroke();}
   rounded(26,18,267,59,15,cream);label('ROOFTOP MONSOON',43,56,25);
-  rounded(307,15,947,72,14,cream);label('RAINY SEASON · DAY 17 / 28',326,44,21);label('D17 TODAY',335,73,18,'#c84c35');
+  rounded(307,15,947,72,14,cream);label(`RAINY SEASON · DAY ${day} / 28`,326,44,21);label(`D${day} TODAY`,335,73,18,'#c84c35');
   for(let i=0;i<10;i++){rounded(516+i*69,28,58,43,9,i===9?'#efcb67':i===2?'#ef8c63':'#e6efdc');label(i===9?'D28':'D'+(17+i),523+i*69,56,15);}
   label('D18 DOWNPOUR · D19 HEAT',888,76,15,'#395f78');
   rounded(1000,99,247,90,13,cream);label('CO BA · 6 BASIL BY D20',1014,127,16);label('ORDER  4 / 6',1014,158,19,green);
   rounded(495,678,730,104,14,cream);label('SEEDS',514,705,17);label('🌿 SPINACH  4   BASIL  3   CHILI  2   TOMATO  2   LUFFA  2   GOLD  2',514,733,15);
   label('HARVEST CRATE',514,760,16);label('CHILI  4   BASIL  2   TOMATO  1     186,000 ₫',677,760,16);
-  rounded(827,602,202,42,11,'#fff1c8');label('MOISTURE 34 → 70',838,630,17,green);
+  rounded(827,602,202,42,11,'#fff1c8');label(`MOISTURE ${Math.round(34+breeze*5)} → 70`,838,630,17,green);
   label('+4 CHILI',750,599,22,'#bb3f2e');label('+1 / DAY',452,494,16,green);
 }
-window.addEventListener('resize',draw);draw();
+function resize() {
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(innerWidth * ratio);
+  canvas.height = Math.round(innerHeight * ratio);
+  draw();
+}
+function step() {
+  elapsed += STEP;
+  breeze = random();
+  const pressed = key => input.pressed(key) && !previousKeys.has(key);
+  if (pressed('n')) day = Math.min(28, day + 1);
+  if (pressed('p')) paused = !paused;
+  if (pressed('f')) elapsed += 1;
+  previousKeys = new Set(['n','p','f'].filter(key => input.pressed(key)));
+  input.takePresses();
+}
+function frame(now) {
+  requestAnimationFrame(frame);
+  const delta = Math.min((now - lastFrame) / 1000, MAX_FRAME);
+  lastFrame = now;
+  if (!paused) {
+    accumulator += delta;
+    while (accumulator >= STEP) { step(); accumulator -= STEP; }
+  } else accumulator = 0;
+  draw();
+}
+window.addEventListener('resize', resize);
+resize();
+requestAnimationFrame(frame);
 window.__shotReady=true;

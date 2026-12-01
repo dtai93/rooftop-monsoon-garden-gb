@@ -1,0 +1,31 @@
+// Collect keyboard and pointer intent independently of the fixed-step simulation.
+export function createInput(canvas) {
+  const keys = new Set();
+  const presses = [];
+  let pointer = { x: 0, y: 0, down: false, right: false };
+  function point(event) {
+    const rect = canvas.getBoundingClientRect();
+    const scale = Math.min(rect.width / 1280, rect.height / 800);
+    const left = rect.left + (rect.width - 1280 * scale) / 2;
+    const top = rect.top + (rect.height - 800 * scale) / 2;
+    return { x: (event.clientX - left) / scale, y: (event.clientY - top) / scale };
+  }
+  window.addEventListener('keydown', event => {
+    if ([' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) event.preventDefault();
+    keys.add(event.key.toLowerCase());
+  });
+  window.addEventListener('keyup', event => keys.delete(event.key.toLowerCase()));
+  canvas.addEventListener('pointermove', event => { pointer = { ...pointer, ...point(event) }; });
+  canvas.addEventListener('pointerdown', event => {
+    const pos = point(event);
+    pointer = { ...pointer, ...pos, down: event.button === 0, right: event.button === 2 };
+    presses.push({ ...pos, button: event.button });
+  });
+  window.addEventListener('pointerup', () => { pointer = { ...pointer, down: false, right: false }; });
+  canvas.addEventListener('contextmenu', event => event.preventDefault());
+  return {
+    pressed(key) { return keys.has(key.toLowerCase()); },
+    takePresses() { return presses.splice(0); },
+    pointer() { return pointer; },
+  };
+}
