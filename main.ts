@@ -30,4 +30,4 @@ if (actualScreenshots.join('|') !== expectedScreenshots.join('|')) {
   throw new Error('Screenshots must contain the four required scene files only.');
 }
 cpSync(screenshots, join(out, 'screenshots'), { recursive: true });
-writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
+writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps), 'utf8');

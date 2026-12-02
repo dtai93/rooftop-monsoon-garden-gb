@@ -80,3 +80,12 @@ Phase 6: final review.
 - Confirmed vendor/makefun-game.ts and .makefun/owner.json remain unchanged.
 - Replayed a complete 28-day season in Chrome; parked Co Lan clear of the ledger at the full-moon ending.
 - Refreshed and re-inspected all four final 1280x800 screenshots after the D28 layout fix.
+
+Phase 7: targeted cover composition.
+- Replaced the cover's nine-bed grid and full calendar with four enlarged 2x2 showcase beds.
+- Framed ripe chili, tomato, and luffa in gold; kept young basil visible as a growth-stage contrast.
+- Replaced the cover calendar with D17/28 and the D28 full-moon market tile.
+- Added the 574,000 đ payday callout, rooftop moon, rain barrel, Co Lan, and her watering arc.
+- Kept a compact labelled seed and harvest inventory while limiting the cover to eight text plates.
+- Left the planning, storm, and market layouts unchanged; regenerated all four 1280x800 JPEGs.
+- Reviewed all four renders; the cover's crops, ripe labels, moon, and payout remain distinct at thumbnail scale.

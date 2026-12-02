@@ -18,6 +18,7 @@ import { drawSeasonLedger, calculateSeasonSales } from '../ui/season-ledger.js';
 import { drawOrderCards } from '../ui/order-cards.js';
 import { drawOvernightCard } from '../ui/overnight-card.js';
 import { drawTitleScreen } from '../ui/title-screen.js';
+import { drawCoverPoster } from './cover-poster.js';
 
 const ink = '#3b2a1f', cream = '#fff4d8', green = '#47784b';
 
@@ -41,6 +42,10 @@ export function drawGameScene(ctx, {
   const sceneWeather = sceneFlags.storm ? 'downpour' : weatherForDay(weatherPlan, cycle.day);
   drawSkyline(ctx, marketScene ? 'night' : sceneWeather === 'downpour' ? 'storm' : 'day');
   drawRooftop(ctx, sceneWeather, cycle.hour);
+  if (sceneFlags.cover) {
+    drawCoverPoster(ctx, { beds, gardener, elapsed, toolState, input, width, height });
+    return;
+  }
   for (let i = 0; i < beds.length; i++) drawBed(ctx, beds[i], i, selectedBed === i, breeze);
   if (soilOverlay || sceneFlags.soil) drawBedOverlay(ctx,beds);
   if (!marketScene && (sceneFlags.storm || weatherForDay(weatherPlan, cycle.day) === 'downpour')) drawDownpour(ctx);
